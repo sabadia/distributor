@@ -4,6 +4,7 @@ import (
 	"context"
 	"errors"
 	"log/slog"
+	"net"
 	"net/http"
 	"strings"
 
@@ -54,6 +55,31 @@ type meOutput struct {
 	}
 }
 
+type clientKey struct{}
+
+// clientAddress records who is calling. Behind a trusted proxy that is the last
+// X-Forwarded-For entry, the one the proxy wrote; earlier ones are the caller's claim.
+func clientAddress(trustProxy bool) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			addr, _, err := net.SplitHostPort(r.RemoteAddr)
+			if err != nil {
+				addr = r.RemoteAddr
+			}
+			if forwarded := r.Header.Values("X-Forwarded-For"); trustProxy && len(forwarded) > 0 {
+				parts := strings.Split(forwarded[len(forwarded)-1], ",")
+				addr = strings.TrimSpace(parts[len(parts)-1])
+			}
+			next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), clientKey{}, addr)))
+		})
+	}
+}
+
+func clientAddr(ctx context.Context) string {
+	addr, _ := ctx.Value(clientKey{}).(string)
+	return addr
+}
+
 func registerAuth(api huma.API, svc *auth.Service, log *slog.Logger) {
 	// The real cause is logged; the client learns nothing about the server.
 	fail := func(ctx context.Context, err error) error {
@@ -77,7 +103,7 @@ func registerAuth(api huma.API, svc *auth.Service, log *slog.Logger) {
 	login := op("login", http.MethodPost, "/auth/login", "Sign in with phone and password")
 	login.Errors = []int{http.StatusUnauthorized, http.StatusTooManyRequests}
 	huma.Register(api, login, func(ctx context.Context, in *loginInput) (*tokenOutput, error) {
-		t, err := svc.Login(ctx, in.Body.Phone, in.Body.Password, in.Body.Device)
+		t, err := svc.Login(ctx, in.Body.Phone, in.Body.Password, in.Body.Device, clientAddr(ctx))
 		if err != nil {
 			return nil, fail(ctx, err)
 		}

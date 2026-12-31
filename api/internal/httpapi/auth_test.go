@@ -27,9 +27,11 @@ type server struct {
 	handler  http.Handler
 	ownerURL string
 	logs     *bytes.Buffer
+	// forwarded is sent as X-Forwarded-For when set.
+	forwarded string
 }
 
-func newServer(t *testing.T, change func(*auth.Options)) server {
+func newServer(t *testing.T, change func(*auth.Options), options ...httpapi.Option) server {
 	t.Helper()
 	ownerURL, appURL := pgtest.New(t)
 	hash, err := auth.HashPassword(password)
@@ -48,7 +50,7 @@ func newServer(t *testing.T, change func(*auth.Options)) server {
 	svc, err := auth.NewService(postgres.NewAuthStore(pool), opts)
 	must(t, err)
 	logs := &bytes.Buffer{}
-	h, _ := httpapi.New(slog.New(slog.NewJSONHandler(logs, nil)), svc)
+	h, _ := httpapi.New(slog.New(slog.NewJSONHandler(logs, nil)), svc, options...)
 	return server{t: t, handler: h, ownerURL: ownerURL, logs: logs}
 }
 
@@ -74,6 +76,9 @@ func (s server) call(method, path, token string, body any) response {
 	req.Header.Set("Content-Type", "application/json")
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
+	}
+	if s.forwarded != "" {
+		req.Header.Set("X-Forwarded-For", s.forwarded)
 	}
 	rec := httptest.NewRecorder()
 	s.handler.ServeHTTP(rec, req)
@@ -141,14 +146,46 @@ func TestWrongPasswordAndUnknownPhoneLookTheSame(t *testing.T) {
 	}
 }
 
-func TestAccountLocksAfterRepeatedFailures(t *testing.T) {
+func TestClientLimitIsTheSameForAnyNumber(t *testing.T) {
 	s := newServer(t, nil)
-	for range 5 {
+	for _, number := range []string{phone, "01999999999"} {
+		for range 5 {
+			want(t, s.login(number, "nope nope"), http.StatusUnauthorized)
+		}
+		want(t, s.login(number, password), http.StatusTooManyRequests)
+	}
+}
+
+func TestAccountLockIsNotRevealed(t *testing.T) {
+	s := newServer(t, func(o *auth.Options) { o.MaxFailures = 3 })
+	for range 3 {
 		want(t, s.login(phone, "nope nope"), http.StatusUnauthorized)
 	}
-	want(t, s.login(phone, password), http.StatusTooManyRequests)
+	locked := want(t, s.login(phone, password), http.StatusUnauthorized)
+	unknown := want(t, s.login("01999999999", password), http.StatusUnauthorized)
+	if locked.body["detail"] != unknown.body["detail"] {
+		t.Fatalf("a locked account answers differently: %v / %v", locked.body, unknown.body)
+	}
 	s.sql(`UPDATE users SET locked_until = now() - interval '1 second'`)
 	want(t, s.login(phone, password), http.StatusOK)
+}
+
+func TestForwardedAddressNeedsATrustedProxy(t *testing.T) {
+	for _, trust := range []bool{false, true} {
+		s := newServer(t, func(o *auth.Options) { o.ClientAttempts = 1 }, httpapi.TrustProxy(trust))
+		code := func(forwarded string) int {
+			s.forwarded = forwarded
+			return s.login(phone, password).code
+		}
+		first, second := code("10.0.0.1"), code("10.0.0.2")
+		want := http.StatusTooManyRequests // a made-up header changes nothing
+		if trust {
+			want = http.StatusOK
+		}
+		if first != http.StatusOK || second != want {
+			t.Errorf("trust=%v: %d then %d, want 200 then %d", trust, first, second, want)
+		}
+	}
 }
 
 func TestReusedRefreshTokenRevokesTheSession(t *testing.T) {

@@ -1,6 +1,6 @@
 // Command server runs the API.
 //
-//	server                     serve (APP_DATABASE_URL, APP_TOKEN_SECRET, APP_CORS_ORIGINS)
+//	server                     serve (APP_DATABASE_URL, APP_TOKEN_SECRET, APP_CORS_ORIGINS, APP_TRUST_PROXY)
 //	server openapi             print the contract
 //	server migrate             update the schema (APP_MIGRATE_DATABASE_URL)
 //	server create-tenant NAME OWNER PHONE
@@ -59,7 +59,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdin i
 	if err != nil {
 		return fmt.Errorf("APP_TOKEN_SECRET: %w", err)
 	}
-	handler, _ := httpapi.New(log, svc)
+	handler, _ := httpapi.New(log, svc, httpapi.TrustProxy(cfg.TrustProxy))
 	srv := &http.Server{
 		Addr:              cfg.Addr,
 		Handler:           httpapi.CORS(cfg.CORSOrigins, handler),
