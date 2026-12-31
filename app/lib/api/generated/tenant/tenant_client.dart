@@ -4,10 +4,17 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken, RequestOptions;
 import 'package:retrofit/retrofit.dart'
-    show RestApi, Extras, CancelRequest, GET, PUT, ParseErrorLogger, Body, Headers, Path, Header;
+    show RestApi, Extras, CancelRequest, GET, POST, PUT, ParseErrorLogger, Body, Headers, Path, Header;
 
+import 'models/company_fields_request.dart' show CompanyFields$Request;
 import 'models/history_output_body_response.dart' show HistoryOutputBody$Response;
+import 'models/id_output_body_response.dart' show IdOutputBody$Response;
+import 'models/label_fields_request.dart' show LabelFields$Request;
+import 'models/list_output_company_body_body_response.dart' show ListOutputCompanyBodyBody$Response;
+import 'models/list_output_label_body_body_response.dart' show ListOutputLabelBodyBody$Response;
+import 'models/list_output_product_body_body_response.dart' show ListOutputProductBodyBody$Response;
 import 'models/members_output_body_response.dart' show MembersOutputBody$Response;
+import 'models/product_fields_request.dart' show ProductFields$Request;
 import 'models/set_setting_input_body_request.dart' show SetSettingInputBody$Request;
 import 'models/settings_output_body_response.dart' show SettingsOutputBody$Response;
 import 'models/tenant_output_body_response.dart' show TenantOutputBody$Response;
@@ -22,6 +29,292 @@ abstract class TenantClient {
 
   final Dio _transport;
 
+  Future<ListOutputLabelBodyBody$Response> _listBrandsWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String xTenantId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json", "X-Tenant-ID": xTenantId},
+    );
+    final response = await _transport.request<dynamic>("/brands", options: _options, cancelToken: cancelToken);
+    return ListOutputLabelBodyBody$Response.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// List brands
+  @GET('/brands')
+  Future<ListOutputLabelBodyBody$Response> listBrands({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
+  });
+  Future<IdOutputBody$Response> _createBrandWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required LabelFields$Request body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/brands",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return IdOutputBody$Response.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Create a brand
+  @POST('/brands')
+  @Headers({'Content-Type': 'application/json'})
+  Future<IdOutputBody$Response> createBrand({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Body() required LabelFields$Request body,
+  });
+  Future<IdOutputBody$Response> _updateBrandWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required LabelFields$Request body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/brands/" + id.toString(),
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return IdOutputBody$Response.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Update a brand
+  @PUT('/brands/{id}')
+  @Headers({'Content-Type': 'application/json'})
+  Future<IdOutputBody$Response> updateBrand({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+    @Body() required LabelFields$Request body,
+  });
+  Future<ListOutputCompanyBodyBody$Response> _listCompaniesWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String xTenantId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json", "X-Tenant-ID": xTenantId},
+    );
+    final response = await _transport.request<dynamic>("/companies", options: _options, cancelToken: cancelToken);
+    return ListOutputCompanyBodyBody$Response.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// List companies
+  @GET('/companies')
+  Future<ListOutputCompanyBodyBody$Response> listCompanies({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
+  });
+  Future<IdOutputBody$Response> _createCompanyWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required CompanyFields$Request body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/companies",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return IdOutputBody$Response.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Create a company
+  @POST('/companies')
+  @Headers({'Content-Type': 'application/json'})
+  Future<IdOutputBody$Response> createCompany({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Body() required CompanyFields$Request body,
+  });
+  Future<IdOutputBody$Response> _updateCompanyWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required CompanyFields$Request body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/companies/" + id.toString(),
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return IdOutputBody$Response.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Update a company
+  @PUT('/companies/{id}')
+  @Headers({'Content-Type': 'application/json'})
+  Future<IdOutputBody$Response> updateCompany({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+    @Body() required CompanyFields$Request body,
+  });
   Future<MembersOutputBody$Response> _listMembersWithOptions({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -62,6 +355,292 @@ abstract class TenantClient {
 
     /// The distributor being worked in
     @Header('X-Tenant-ID') required String xTenantId,
+  });
+  Future<ListOutputLabelBodyBody$Response> _listProductGroupsWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String xTenantId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json", "X-Tenant-ID": xTenantId},
+    );
+    final response = await _transport.request<dynamic>("/product-groups", options: _options, cancelToken: cancelToken);
+    return ListOutputLabelBodyBody$Response.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// List product-groups
+  @GET('/product-groups')
+  Future<ListOutputLabelBodyBody$Response> listProductGroups({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
+  });
+  Future<IdOutputBody$Response> _createProductGroupWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required LabelFields$Request body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/product-groups",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return IdOutputBody$Response.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Create a product-group
+  @POST('/product-groups')
+  @Headers({'Content-Type': 'application/json'})
+  Future<IdOutputBody$Response> createProductGroup({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Body() required LabelFields$Request body,
+  });
+  Future<IdOutputBody$Response> _updateProductGroupWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required LabelFields$Request body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/product-groups/" + id.toString(),
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return IdOutputBody$Response.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Update a product-group
+  @PUT('/product-groups/{id}')
+  @Headers({'Content-Type': 'application/json'})
+  Future<IdOutputBody$Response> updateProductGroup({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+    @Body() required LabelFields$Request body,
+  });
+  Future<ListOutputProductBodyBody$Response> _listProductsWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String xTenantId,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json", "X-Tenant-ID": xTenantId},
+    );
+    final response = await _transport.request<dynamic>("/products", options: _options, cancelToken: cancelToken);
+    return ListOutputProductBodyBody$Response.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// List products
+  @GET('/products')
+  Future<ListOutputProductBodyBody$Response> listProducts({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
+  });
+  Future<IdOutputBody$Response> _createProductWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required ProductFields$Request body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/products",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return IdOutputBody$Response.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Create a product
+  @POST('/products')
+  @Headers({'Content-Type': 'application/json'})
+  Future<IdOutputBody$Response> createProduct({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Body() required ProductFields$Request body,
+  });
+  Future<IdOutputBody$Response> _updateProductWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required ProductFields$Request body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "PUT",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    final response = await _transport.request<dynamic>(
+      "/products/" + id.toString(),
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return IdOutputBody$Response.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Update a product
+  @PUT('/products/{id}')
+  @Headers({'Content-Type': 'application/json'})
+  Future<IdOutputBody$Response> updateProduct({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+    @Body() required ProductFields$Request body,
   });
   Future<SettingsOutputBody$Response> _listSettingsWithOptions({
     Map<String, Object?> extra = const {
@@ -245,6 +824,122 @@ class _TenantClientWithOptions extends _TenantClient {
   _TenantClientWithOptions(Dio dio) : super._(dio, dio);
 
   @override
+  Future<ListOutputLabelBodyBody$Response> listBrands({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String xTenantId,
+  }) {
+    return options == null
+        ? super.listBrands(extra: extra, cancelToken: cancelToken, options: options, xTenantId: xTenantId)
+        : _listBrandsWithOptions(extra: extra, cancelToken: cancelToken, options: options, xTenantId: xTenantId);
+  }
+
+  @override
+  Future<IdOutputBody$Response> createBrand({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required LabelFields$Request body,
+  }) {
+    return options == null
+        ? super.createBrand(extra: extra, cancelToken: cancelToken, options: options, body: body)
+        : _createBrandWithOptions(extra: extra, cancelToken: cancelToken, options: options, body: body);
+  }
+
+  @override
+  Future<IdOutputBody$Response> updateBrand({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required LabelFields$Request body,
+  }) {
+    return options == null
+        ? super.updateBrand(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body)
+        : _updateBrandWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body);
+  }
+
+  @override
+  Future<ListOutputCompanyBodyBody$Response> listCompanies({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String xTenantId,
+  }) {
+    return options == null
+        ? super.listCompanies(extra: extra, cancelToken: cancelToken, options: options, xTenantId: xTenantId)
+        : _listCompaniesWithOptions(extra: extra, cancelToken: cancelToken, options: options, xTenantId: xTenantId);
+  }
+
+  @override
+  Future<IdOutputBody$Response> createCompany({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required CompanyFields$Request body,
+  }) {
+    return options == null
+        ? super.createCompany(extra: extra, cancelToken: cancelToken, options: options, body: body)
+        : _createCompanyWithOptions(extra: extra, cancelToken: cancelToken, options: options, body: body);
+  }
+
+  @override
+  Future<IdOutputBody$Response> updateCompany({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required CompanyFields$Request body,
+  }) {
+    return options == null
+        ? super.updateCompany(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body)
+        : _updateCompanyWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body);
+  }
+
+  @override
   Future<MembersOutputBody$Response> listMembers({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -261,6 +956,122 @@ class _TenantClientWithOptions extends _TenantClient {
     return options == null
         ? super.listMembers(extra: extra, cancelToken: cancelToken, options: options, xTenantId: xTenantId)
         : _listMembersWithOptions(extra: extra, cancelToken: cancelToken, options: options, xTenantId: xTenantId);
+  }
+
+  @override
+  Future<ListOutputLabelBodyBody$Response> listProductGroups({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String xTenantId,
+  }) {
+    return options == null
+        ? super.listProductGroups(extra: extra, cancelToken: cancelToken, options: options, xTenantId: xTenantId)
+        : _listProductGroupsWithOptions(extra: extra, cancelToken: cancelToken, options: options, xTenantId: xTenantId);
+  }
+
+  @override
+  Future<IdOutputBody$Response> createProductGroup({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required LabelFields$Request body,
+  }) {
+    return options == null
+        ? super.createProductGroup(extra: extra, cancelToken: cancelToken, options: options, body: body)
+        : _createProductGroupWithOptions(extra: extra, cancelToken: cancelToken, options: options, body: body);
+  }
+
+  @override
+  Future<IdOutputBody$Response> updateProductGroup({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required LabelFields$Request body,
+  }) {
+    return options == null
+        ? super.updateProductGroup(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body)
+        : _updateProductGroupWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body);
+  }
+
+  @override
+  Future<ListOutputProductBodyBody$Response> listProducts({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String xTenantId,
+  }) {
+    return options == null
+        ? super.listProducts(extra: extra, cancelToken: cancelToken, options: options, xTenantId: xTenantId)
+        : _listProductsWithOptions(extra: extra, cancelToken: cancelToken, options: options, xTenantId: xTenantId);
+  }
+
+  @override
+  Future<IdOutputBody$Response> createProduct({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required ProductFields$Request body,
+  }) {
+    return options == null
+        ? super.createProduct(extra: extra, cancelToken: cancelToken, options: options, body: body)
+        : _createProductWithOptions(extra: extra, cancelToken: cancelToken, options: options, body: body);
+  }
+
+  @override
+  Future<IdOutputBody$Response> updateProduct({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required ProductFields$Request body,
+  }) {
+    return options == null
+        ? super.updateProduct(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body)
+        : _updateProductWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body);
   }
 
   @override

@@ -1,0 +1,31 @@
+schema_version: 1
+id: 01a2cc93-c54e-7f1c-af81-010e42b4a092
+status: draft
+created_at: '2026-12-31T14:49:26Z'
+updated_at: '2026-12-31T14:49:26Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Product masters isolated per distributor, including through foreign keys
+constraints: []
+rejected:
+- option: single-column foreign keys
+  reason: ''
+assumptions: []
+falsifier: one tenant can reference or change another tenant's company, brand or product
+evidence: []
+links:
+- path: api/internal/catalog/catalog.go
+  start_line: null
+  end_line: null
+- path: api/internal/postgres/migrations/00005_catalog.sql
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
