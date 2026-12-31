@@ -1,0 +1,65 @@
+// Package httpapi is the inbound HTTP adapter. It owns routing and the OpenAPI contract.
+package httpapi
+
+import (
+	"context"
+	"log/slog"
+	"net/http"
+	"time"
+
+	"github.com/danielgtaylor/huma/v2"
+	"github.com/danielgtaylor/huma/v2/adapters/humachi"
+	"github.com/go-chi/chi/v5"
+	"github.com/go-chi/chi/v5/middleware"
+)
+
+// Version is the API contract version.
+const Version = "0.1.0"
+
+// New returns the HTTP handler and the API it serves.
+func New(log *slog.Logger) (http.Handler, huma.API) {
+	router := chi.NewMux()
+	router.Use(middleware.RequestID, accessLog(log), middleware.Recoverer)
+	api := humachi.New(router, huma.DefaultConfig("Distributor API", Version))
+	registerHealth(api)
+	return router, api
+}
+
+type healthOutput struct {
+	Body struct {
+		Status string `json:"status" enum:"ok" doc:"Service status"`
+	}
+}
+
+func registerHealth(api huma.API) {
+	huma.Register(api, huma.Operation{
+		OperationID: "get-health",
+		Method:      http.MethodGet,
+		Path:        "/health",
+		Summary:     "Liveness check",
+		Tags:        []string{"system"},
+	}, func(context.Context, *struct{}) (*healthOutput, error) {
+		out := &healthOutput{}
+		out.Body.Status = "ok"
+		return out, nil
+	})
+}
+
+// accessLog records request metadata only: never bodies, queries or headers.
+func accessLog(log *slog.Logger) func(http.Handler) http.Handler {
+	return func(next http.Handler) http.Handler {
+		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+			start := time.Now()
+			ww := middleware.NewWrapResponseWriter(w, r.ProtoMajor)
+			next.ServeHTTP(ww, r)
+			// The route pattern, not the path, so identifiers stay out of logs.
+			log.LogAttrs(r.Context(), slog.LevelInfo, "request",
+				slog.String("request_id", middleware.GetReqID(r.Context())),
+				slog.String("method", r.Method),
+				slog.String("route", chi.RouteContext(r.Context()).RoutePattern()),
+				slog.Int("status", ww.Status()),
+				slog.Duration("duration", time.Since(start)),
+			)
+		})
+	}
+}

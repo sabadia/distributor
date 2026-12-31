@@ -1,0 +1,28 @@
+version: "2"
+linters:
+  default: standard
+  enable:
+    - bodyclose
+    - depguard
+    - errorlint
+    - gosec
+    - misspell
+    - noctx
+    - revive
+    - sqlclosecheck
+    - unconvert
+  settings:
+    depguard:
+      rules:
+        # Domain packages stay free of transport and storage.
+        domain:
+          files: ["**/internal/**/domain/**"]
+          deny:
+            - pkg: net/http
+              desc: domain code must not know about HTTP
+            - pkg: github.com/danielgtaylor/huma
+              desc: domain code must not know about HTTP
+            - pkg: github.com/jackc/pgx
+              desc: domain code must not know about the database
+formatters:
+  enable: [gofumpt, goimports]
