@@ -8,6 +8,7 @@ import '../masters/records.dart';
 import '../masters/resources.dart';
 import '../tenant/tenant.dart';
 import '../widgets.dart';
+import 'offers_screen.dart';
 
 final pricesProvider = FutureProvider.autoDispose<List<PriceBody>>((ref) async {
   final tenant = ref.watch(tenantIdProvider);
@@ -30,7 +31,16 @@ class PricesScreen extends ConsumerWidget {
     void setRate() => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const RateForm()));
 
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.prices)),
+      appBar: AppBar(
+        title: Text(l10n.prices),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.local_offer_outlined),
+            tooltip: l10n.offers,
+            onPressed: () => Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const OffersScreen())),
+          ),
+        ],
+      ),
       floatingActionButton: canWrite
           ? FloatingActionButton.extended(onPressed: setRate, icon: const Icon(Icons.add), label: Text(l10n.newRate))
           : null,

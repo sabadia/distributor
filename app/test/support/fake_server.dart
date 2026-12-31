@@ -45,6 +45,8 @@ class FakeServer implements HttpClientAdapter {
     'settings.write',
   ];
 
+  final settingWrites = <Map<String, Object?>>[];
+
   /// Documents posted, as sent.
   final posted = <(String, Map<String, Object?>)>[];
 
@@ -61,6 +63,7 @@ class FakeServer implements HttpClientAdapter {
     'value': value,
     'default': value,
     'options': options,
+    'levels': ['tenant', 'company'],
     'changed': false,
   };
   int refreshes = 0;
@@ -134,6 +137,16 @@ class FakeServer implements HttpClientAdapter {
             },
           ],
         });
+      case '/settings/delivery.same_day/changes':
+        return _reply(200, {
+          'changes': [
+            {'value': 'false', 'effective_from': '2027-01-01'},
+          ],
+        });
+      case '/schemes':
+        if (options.method == 'GET') return _reply(200, {'items': <Object>[]});
+        posted.add((options.path, body));
+        return _reply(201, {'id': 's1'});
       case '/stock':
         return _reply(200, {
           'items': [
@@ -188,6 +201,7 @@ class FakeServer implements HttpClientAdapter {
         if (options.path.startsWith('/settings/') && options.method == 'PUT') {
           final setting = settings.firstWhere((s) => options.path == '/settings/${s['key']}');
           final value = body['value']! as String;
+          settingWrites.add(body);
           setting['value'] = value.isEmpty ? setting['default'] : value;
           setting['changed'] = value.isNotEmpty;
           return _reply(204);

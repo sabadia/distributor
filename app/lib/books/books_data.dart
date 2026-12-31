@@ -22,7 +22,14 @@ final statementProvider = FutureProvider.autoDispose.family<List<StatementBody>,
 }, retry: (_, _) => null);
 
 /// Everything a posted document can change.
+final offersProvider = FutureProvider.autoDispose<List<SchemeBody>>((ref) async {
+  final tenant = ref.watch(tenantIdProvider);
+  if (tenant == null) return const [];
+  return (await ref.watch(apiProvider).tenant.listSchemes(xTenantId: tenant)).items;
+}, retry: (_, _) => null);
+
 void refreshBooks(WidgetRef ref) {
+  ref.invalidate(offersProvider);
   ref.invalidate(stockProvider);
   ref.invalidate(documentsProvider);
   ref.invalidate(statementProvider);

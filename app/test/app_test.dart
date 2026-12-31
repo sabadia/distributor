@@ -241,8 +241,9 @@ void main() {
   }
 
   Future<void> pick(WidgetTester tester, String label, String value) async {
-    await tester.ensureVisible(find.widgetWithText(DropdownButtonFormField<String>, label));
-    await tester.tap(find.widgetWithText(DropdownButtonFormField<String>, label));
+    // The last match: a chosen value above may read the same as this label.
+    await tester.ensureVisible(find.widgetWithText(DropdownButtonFormField<String>, label).last);
+    await tester.tap(find.widgetWithText(DropdownButtonFormField<String>, label).last);
     await tester.pumpAndSettle();
     await tester.tap(find.text(value).last);
     await tester.pumpAndSettle();
@@ -346,5 +347,52 @@ void main() {
     await type(tester, 'carton', '4');
     await tester.pumpAndSettle();
     expect(find.text('Order ৳4320.00 · ৳680.00 left · 3.6 kg'), findsOneWidget);
+  });
+
+  testWidgets('a rule can be set for one company', (tester) async {
+    final server = stocked();
+    await pumpApp(tester, server: server, size: const Size(360, 740));
+    await tester.tap(find.byIcon(Icons.tune));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.history).first);
+    await tester.pumpAndSettle();
+    expect(find.text('2027-01-01'), findsOneWidget);
+
+    await pick(tester, 'Applies to', 'Company');
+    await pick(tester, 'Company', 'One');
+    await tester.tap(find.text('Change'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(server.settingWrites.single['company_id'], 'c1');
+  });
+
+  testWidgets('a new offer is sent', (tester) async {
+    final server = stocked();
+    await pumpApp(tester, server: server, size: const Size(360, 740));
+    await tester.tap(find.byIcon(Icons.sell_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.local_offer_outlined));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('New offer'));
+    await tester.pumpAndSettle();
+    await pick(tester, 'Product', 'Soap');
+    await type(tester, 'Name', 'Bulk');
+    await type(tester, 'From how many pieces', '24');
+    await type(tester, 'Price per piece', '9');
+    await pick(tester, 'Paid for by', 'Us');
+    await tester.ensureVisible(find.text('Last day'));
+    await tester.tap(find.text('Last day'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('OK'));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final (path, body) = server.posted.single;
+    expect(path, '/schemes');
+    expect(body.keys, containsAll(['product_id', 'name', 'min_quantity', 'unit_price', 'funded_by', 'to']));
+    expect(body['funded_by'], 'distributor');
   });
 }
