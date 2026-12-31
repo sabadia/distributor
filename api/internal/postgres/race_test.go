@@ -1,4 +1,4 @@
-package postgres
+package postgres_test
 
 import (
 	"context"
@@ -10,6 +10,8 @@ import (
 	"testing"
 
 	"github.com/jackc/pgx/v5"
+
+	"github.com/sabadia/distributor/api/internal/postgres"
 )
 
 // The server role belongs to the whole cluster, so first migrations of several
@@ -45,7 +47,7 @@ func TestConcurrentFirstMigrations(t *testing.T) {
 	var wg sync.WaitGroup
 	for _, u := range urls {
 		wg.Go(func() {
-			if err := Migrate(t.Context(), u); err != nil {
+			if err := postgres.Migrate(t.Context(), u); err != nil {
 				t.Error(err)
 			}
 		})

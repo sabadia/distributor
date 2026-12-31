@@ -11,17 +11,25 @@ import (
 	"github.com/danielgtaylor/huma/v2/adapters/humachi"
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+
+	"github.com/sabadia/distributor/api/internal/auth"
 )
 
 // Version is the API contract version.
 const Version = "0.1.0"
 
 // New returns the HTTP handler and the API it serves.
-func New(log *slog.Logger) (http.Handler, huma.API) {
+// svc may be nil when only the contract is needed.
+func New(log *slog.Logger, svc *auth.Service) (http.Handler, huma.API) {
 	router := chi.NewMux()
 	router.Use(middleware.RequestID, accessLog(log), middleware.Recoverer)
-	api := humachi.New(router, huma.DefaultConfig("Distributor API", Version))
+	config := huma.DefaultConfig("Distributor API", Version)
+	config.Components.SecuritySchemes = map[string]*huma.SecurityScheme{
+		bearer: {Type: "http", Scheme: "bearer", BearerFormat: "JWT"},
+	}
+	api := humachi.New(router, config)
 	registerHealth(api)
+	registerAuth(api, svc, log)
 	return router, api
 }
 

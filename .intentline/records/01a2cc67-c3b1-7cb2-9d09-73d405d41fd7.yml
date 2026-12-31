@@ -1,0 +1,31 @@
+schema_version: 1
+id: 01a2cc67-c3b1-7cb2-9d09-73d405d41fd7
+status: draft
+created_at: '2026-12-31T14:01:22Z'
+updated_at: '2026-12-31T14:01:22Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Sign-in with short-lived access tokens and rotating refresh tokens that revoke a whole session on reuse
+constraints: []
+rejected:
+- option: long-lived access tokens with no server-side sessions
+  reason: ''
+assumptions: []
+falsifier: a rotated refresh token is accepted after the grace period, or credentials appear in logs
+evidence: []
+links:
+- path: api/internal/auth/auth.go
+  start_line: null
+  end_line: null
+- path: api/internal/postgres/migrations/00002_auth.sql
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
