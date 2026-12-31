@@ -1,0 +1,31 @@
+schema_version: 1
+id: 01a2cc88-b092-7f22-b781-1924c188565a
+status: draft
+created_at: '2026-12-31T14:37:19Z'
+updated_at: '2026-12-31T14:37:19Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Every tenant request checks membership and permission, scoped to the tenant alone
+constraints: []
+rejected:
+- option: putting the user id in the data query scope
+  reason: ''
+assumptions: []
+falsifier: a user in two distributors sees the other's members, or a role does something it lacks permission for
+evidence: []
+links:
+- path: api/internal/access/access.go
+  start_line: null
+  end_line: null
+- path: api/internal/httpapi/tenant.go
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

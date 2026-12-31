@@ -29,6 +29,8 @@ type server struct {
 	logs     *bytes.Buffer
 	// forwarded is sent as X-Forwarded-For when set.
 	forwarded string
+	// tenant is sent as X-Tenant-ID when set.
+	tenant string
 }
 
 func newServer(t *testing.T, change func(*auth.Options), options ...httpapi.Option) server {
@@ -50,6 +52,7 @@ func newServer(t *testing.T, change func(*auth.Options), options ...httpapi.Opti
 	svc, err := auth.NewService(postgres.NewAuthStore(pool), opts)
 	must(t, err)
 	logs := &bytes.Buffer{}
+	options = append(options, httpapi.WithAccess(postgres.NewAccessStore(pool)))
 	h, _ := httpapi.New(slog.New(slog.NewJSONHandler(logs, nil)), svc, options...)
 	return server{t: t, handler: h, ownerURL: ownerURL, logs: logs}
 }
@@ -80,6 +83,9 @@ func (s server) call(method, path, token string, body any) response {
 	if s.forwarded != "" {
 		req.Header.Set("X-Forwarded-For", s.forwarded)
 	}
+	if s.tenant != "" {
+		req.Header.Set("X-Tenant-ID", s.tenant)
+	}
 	rec := httptest.NewRecorder()
 	s.handler.ServeHTTP(rec, req)
 	res := response{code: rec.Code}
@@ -106,6 +112,24 @@ func (s server) sql(query string) {
 	defer func() { _ = conn.Close(s.t.Context()) }()
 	_, err = conn.Exec(s.t.Context(), query)
 	must(s.t, err)
+}
+
+// value runs a statement as the schema owner and returns its single value.
+func (s server) value(query string, args ...any) string {
+	s.t.Helper()
+	conn, err := pgx.Connect(s.t.Context(), s.ownerURL)
+	must(s.t, err)
+	defer func() { _ = conn.Close(s.t.Context()) }()
+	var out string
+	must(s.t, conn.QueryRow(s.t.Context(), query, args...).Scan(&out))
+	return out
+}
+
+// in calls a tenant operation.
+func (s server) in(tenantID, path, token string) response {
+	s.t.Helper()
+	s.tenant = tenantID
+	return s.call(http.MethodGet, path, token, nil)
 }
 
 func want(t *testing.T, got response, code int) response {
