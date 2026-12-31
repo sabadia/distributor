@@ -82,3 +82,42 @@ func TestPricing(t *testing.T) {
 	want(t, s.send(alpha, owner, http.MethodPost, rates,
 		map[string]any{"amount": "10", "per": "piece", "effective_from": "2000-01-01"}), http.StatusUnprocessableEntity)
 }
+
+func TestSchemes(t *testing.T) {
+	s := newServer(t, nil)
+	alpha := s.value(`SELECT id::text FROM tenants`)
+	beta := s.addTenant("Beta")
+	s.join(beta, "+8801700000001", "owner")
+	owner := s.token(phone)
+	company := s.create(alpha, owner, "/companies", map[string]any{"name": "One", "active": true})
+	product := s.create(alpha, owner, "/products", map[string]any{
+		"company_id": company, "name": "Soap", "pack_name": "carton", "pack_size": 12, "active": true,
+	})
+	quote := "/quote?quantity=24&product_id=" + product
+	want(t, s.in(alpha, quote, owner), http.StatusNotFound)
+	want(t, s.send(alpha, owner, http.MethodPost, "/products/"+product+"/rates",
+		map[string]any{"amount": "10", "per": "piece"}), http.StatusNoContent)
+
+	offer := map[string]any{
+		"product_id": product, "name": "Bulk", "min_quantity": 24, "unit_price": "9",
+		"funded_by": "company", "to": "2999-01-01",
+	}
+	id := s.create(alpha, owner, "/schemes", offer)
+	if got := want(t, s.in(alpha, quote, owner), http.StatusOK).body; got["gross"] != "240.00" || got["net"] != "216.00" {
+		t.Fatalf("quote = %v", got)
+	}
+	if len(s.items(alpha, owner, "/schemes")) != 1 || len(s.items(beta, owner, "/schemes")) != 0 {
+		t.Fatal("offers must stay with their distributor")
+	}
+	want(t, s.send(beta, owner, http.MethodPost, "/schemes", offer), http.StatusNotFound)
+	want(t, s.send(beta, owner, http.MethodPost, "/schemes/"+id+"/end", map[string]any{}), http.StatusNotFound)
+
+	yesterday := s.value(`SELECT ((now() AT TIME ZONE 'Asia/Dhaka')::date - 1)::text`)
+	want(t, s.send(alpha, owner, http.MethodPost, "/schemes/"+id+"/end",
+		map[string]any{"last_day": "2000-01-01"}), http.StatusUnprocessableEntity)
+	want(t, s.send(alpha, owner, http.MethodPost, "/schemes/"+id+"/end",
+		map[string]any{"last_day": yesterday}), http.StatusNoContent)
+	if got := want(t, s.in(alpha, quote, owner), http.StatusOK).body; got["net"] != "240.00" {
+		t.Fatalf("a stopped offer still applies: %v", got)
+	}
+}

@@ -2,6 +2,7 @@ package postgres
 
 import (
 	"context"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
@@ -49,4 +50,37 @@ func (s *RateStore) Append(ctx context.Context, tenantID, userID uuid.UUID, r pr
 		return err
 	})
 	return wrap("save rate", err)
+}
+
+// Schemes implements pricing.Store.
+func (s *RateStore) Schemes(ctx context.Context, tenantID uuid.UUID) ([]pricing.Scheme, error) {
+	return list[pricing.Scheme](ctx, s.pool, tenantID, `
+		SELECT id, product_id, name, min_quantity, coalesce(trim_scale(unit_price)::text, ''),
+		       coalesce(trim_scale(cash_off)::text, ''), funded_by, starts_on, ends_on
+		FROM schemes WHERE tenant_id = $1 ORDER BY starts_on DESC, id`)
+}
+
+// AddScheme implements pricing.Store.
+func (s *RateStore) AddScheme(ctx context.Context, tenantID, userID uuid.UUID, v pricing.Scheme) (uuid.UUID, error) {
+	var id uuid.UUID
+	err := InScope(ctx, s.pool, Scope{TenantID: tenantID}, func(tx pgx.Tx) error {
+		return tx.QueryRow(ctx, `
+			INSERT INTO schemes (tenant_id, product_id, name, min_quantity, unit_price, cash_off, funded_by, starts_on, ends_on, created_by)
+			VALUES ($1, $2, $3, $4, nullif($5, '')::numeric, nullif($6, '')::numeric, $7, $8, $9, $10) RETURNING id`,
+			tenantID, v.ProductID, v.Name, v.MinQuantity, v.UnitPrice, v.CashOff, v.FundedBy, v.From, v.To, userID).Scan(&id)
+	})
+	return id, wrap("save offer", err)
+}
+
+// EndScheme implements pricing.Store. It only ever shortens an offer.
+func (s *RateStore) EndScheme(ctx context.Context, tenantID, id uuid.UUID, last time.Time) error {
+	err := InScope(ctx, s.pool, Scope{TenantID: tenantID}, func(tx pgx.Tx) error {
+		tag, err := tx.Exec(ctx, `UPDATE schemes SET ends_on = least(ends_on, $3) WHERE tenant_id = $1 AND id = $2`,
+			tenantID, id, last)
+		if err == nil && tag.RowsAffected() == 0 {
+			return pricing.ErrNoProduct
+		}
+		return err
+	})
+	return wrap("end offer", err)
 }

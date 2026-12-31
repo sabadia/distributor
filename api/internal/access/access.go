@@ -27,11 +27,13 @@ const (
 	PricesWrite   Permission = "prices.write"
 	// CostsRead shows what the distributor pays and earns.
 	CostsRead Permission = "costs.read"
+	// DiscountExtra allows a discount beyond the running offers.
+	DiscountExtra Permission = "discount.extra"
 )
 
 // All returns every permission.
 func All() []Permission {
-	return []Permission{MembersRead, SettingsRead, SettingsWrite, MastersRead, MastersWrite, ShopsWrite, PricesRead, PricesWrite, CostsRead}
+	return []Permission{MembersRead, SettingsRead, SettingsWrite, MastersRead, MastersWrite, ShopsWrite, PricesRead, PricesWrite, CostsRead, DiscountExtra}
 }
 
 // Owner holds every permission, and a tenant cannot take any away, so a
@@ -42,7 +44,7 @@ var field = []Permission{MastersRead, PricesRead}
 
 // defaults are the platform's role permissions. A tenant may override them.
 var defaults = map[string][]Permission{
-	"manager":    {MembersRead, SettingsRead, MastersRead, MastersWrite, ShopsWrite, PricesRead, PricesWrite, CostsRead},
+	"manager":    {MembersRead, SettingsRead, MastersRead, MastersWrite, ShopsWrite, PricesRead, PricesWrite, CostsRead, DiscountExtra},
 	"accountant": {MembersRead, SettingsRead, MastersRead, PricesRead, CostsRead},
 	"auditor":    {MembersRead, SettingsRead, MastersRead, PricesRead, CostsRead},
 	"cashier":    field,
