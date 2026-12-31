@@ -17,8 +17,9 @@ const tenantHeader = "X-Tenant-ID"
 
 type actorKey struct{}
 
-// tenantInput documents the header every tenant operation needs.
-type tenantInput struct {
+// TenantInput documents the header every tenant operation needs. It is
+// exported so the contract includes it where it is embedded.
+type TenantInput struct {
 	TenantID string `header:"X-Tenant-ID" required:"true" format:"uuid" doc:"The distributor being worked in"`
 }
 
@@ -95,7 +96,7 @@ type membersOutput struct {
 
 func registerTenant(g guard) {
 	huma.Register(g.api, g.operation("get-tenant", http.MethodGet, "/tenant", "The selected distributor and your rights in it", ""),
-		func(ctx context.Context, _ *tenantInput) (*tenantOutput, error) {
+		func(ctx context.Context, _ *TenantInput) (*tenantOutput, error) {
 			actor := actorFrom(ctx)
 			out := &tenantOutput{}
 			out.Body.ID, out.Body.Name, out.Body.Roles = actor.TenantID, actor.TenantName, actor.Roles
@@ -107,7 +108,7 @@ func registerTenant(g guard) {
 		})
 
 	huma.Register(g.api, g.operation("list-members", http.MethodGet, "/members", "People who work here", access.MembersRead),
-		func(ctx context.Context, _ *tenantInput) (*membersOutput, error) {
+		func(ctx context.Context, _ *TenantInput) (*membersOutput, error) {
 			members, err := g.store.Members(ctx, actorFrom(ctx).TenantID)
 			if err != nil {
 				g.log.ErrorContext(ctx, "members", "error", err.Error())

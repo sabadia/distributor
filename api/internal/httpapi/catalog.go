@@ -67,12 +67,12 @@ type idOutput struct {
 }
 
 type createInput[F any] struct {
-	tenantInput
+	TenantInput
 	Body F
 }
 
 type updateInput[F any] struct {
-	tenantInput
+	TenantInput
 	ID   string `path:"id" format:"uuid"`
 	Body F
 }
@@ -116,7 +116,7 @@ func register[T, F any](g guard, r resource[T, F]) {
 	}
 
 	huma.Register(g.api, g.operation("list-"+r.many, http.MethodGet, r.path, "List "+r.many, access.MastersRead),
-		func(ctx context.Context, _ *tenantInput) (*listOutput[T], error) {
+		func(ctx context.Context, _ *TenantInput) (*listOutput[T], error) {
 			items, err := r.list(ctx, actorFrom(ctx).TenantID)
 			if err != nil {
 				return nil, fail(ctx, err)

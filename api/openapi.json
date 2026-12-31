@@ -1561,6 +1561,19 @@
       },
       "post": {
         "operationId": "create-area",
+        "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -1638,6 +1651,17 @@
       "put": {
         "operationId": "update-area",
         "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "id",
@@ -1967,6 +1991,19 @@
       },
       "post": {
         "operationId": "create-brand",
+        "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2044,6 +2081,17 @@
       "put": {
         "operationId": "update-brand",
         "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "id",
@@ -2207,6 +2255,19 @@
       },
       "post": {
         "operationId": "create-company",
+        "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2284,6 +2345,17 @@
       "put": {
         "operationId": "update-company",
         "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "id",
@@ -2447,6 +2519,19 @@
       },
       "post": {
         "operationId": "create-godown",
+        "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2524,6 +2609,17 @@
       "put": {
         "operationId": "update-godown",
         "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "id",
@@ -2768,6 +2864,17 @@
         "operationId": "list-prices",
         "parameters": [
           {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "description": "Today when left out",
             "explode": false,
             "in": "query",
@@ -2922,6 +3029,19 @@
       },
       "post": {
         "operationId": "create-product-group",
+        "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -2999,6 +3119,17 @@
       "put": {
         "operationId": "update-product-group",
         "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "id",
@@ -3162,6 +3293,19 @@
       },
       "post": {
         "operationId": "create-product",
+        "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -3239,6 +3383,17 @@
       "put": {
         "operationId": "update-product",
         "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "id",
@@ -3327,6 +3482,17 @@
         "operationId": "list-product-rates",
         "parameters": [
           {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "in": "path",
             "name": "id",
             "required": true,
@@ -3401,6 +3567,17 @@
       "post": {
         "operationId": "set-product-rate",
         "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "id",
@@ -3557,6 +3734,19 @@
       },
       "post": {
         "operationId": "create-route",
+        "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -3634,6 +3824,17 @@
       "put": {
         "operationId": "update-route",
         "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "id",
@@ -3801,6 +4002,17 @@
         "operationId": "set-setting",
         "parameters": [
           {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
             "in": "path",
             "name": "key",
             "required": true,
@@ -3879,6 +4091,17 @@
       "get": {
         "operationId": "list-setting-changes",
         "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "key",
@@ -4067,6 +4290,19 @@
       },
       "post": {
         "operationId": "create-shop",
+        "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -4144,6 +4380,17 @@
       "put": {
         "operationId": "update-shop",
         "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "id",
@@ -4307,6 +4554,19 @@
       },
       "post": {
         "operationId": "create-staff-member",
+        "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -4384,6 +4644,17 @@
       "put": {
         "operationId": "update-staff-member",
         "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "id",
@@ -4626,6 +4897,19 @@
       },
       "post": {
         "operationId": "create-vehicle",
+        "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
         "requestBody": {
           "content": {
             "application/json": {
@@ -4703,6 +4987,17 @@
       "put": {
         "operationId": "update-vehicle",
         "parameters": [
+          {
+            "description": "The distributor being worked in",
+            "in": "header",
+            "name": "X-Tenant-ID",
+            "required": true,
+            "schema": {
+              "description": "The distributor being worked in",
+              "format": "uuid",
+              "type": "string"
+            }
+          },
           {
             "in": "path",
             "name": "id",

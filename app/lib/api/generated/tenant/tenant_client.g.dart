@@ -79,6 +79,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required AreaFields$Request body,
   }) async {
     final _extra = <String, dynamic>{};
@@ -88,6 +89,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -131,6 +133,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required AreaFields$Request body,
   }) async {
@@ -141,6 +144,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -230,6 +234,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required LabelFields$Request body,
   }) async {
     final _extra = <String, dynamic>{};
@@ -239,6 +244,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -282,6 +288,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required LabelFields$Request body,
   }) async {
@@ -292,6 +299,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -381,6 +389,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required CompanyFields$Request body,
   }) async {
     final _extra = <String, dynamic>{};
@@ -390,6 +399,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -433,6 +443,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required CompanyFields$Request body,
   }) async {
@@ -443,6 +454,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -532,6 +544,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required AssetFields$Request body,
   }) async {
     final _extra = <String, dynamic>{};
@@ -541,6 +554,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -584,6 +598,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required AssetFields$Request body,
   }) async {
@@ -594,6 +609,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -683,13 +699,17 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     String? date,
   }) async {
     final _extra = <String, dynamic>{};
     _extra.addAll(extra);
     final queryParameters = <String, dynamic>{r'date': date};
     queryParameters.removeWhere((k, v) => v == null);
-    final _headers = <String, dynamic>{r'Accept': 'application/json'};
+    final _headers = <String, dynamic>{
+      r'Accept': 'application/json',
+      r'X-Tenant-ID': xTenantId,
+    };
     _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<PricesOutputBody$Response>(
@@ -772,6 +792,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required LabelFields$Request body,
   }) async {
     final _extra = <String, dynamic>{};
@@ -781,6 +802,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -824,6 +846,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required LabelFields$Request body,
   }) async {
@@ -834,6 +857,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -923,6 +947,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required ProductFields$Request body,
   }) async {
     final _extra = <String, dynamic>{};
@@ -932,6 +957,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -975,6 +1001,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required ProductFields$Request body,
   }) async {
@@ -985,6 +1012,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -1028,13 +1056,17 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
   }) async {
     final _extra = <String, dynamic>{};
     _extra.addAll(extra);
     final queryParameters = <String, dynamic>{};
     queryParameters.removeWhere((k, v) => v == null);
-    final _headers = <String, dynamic>{r'Accept': 'application/json'};
+    final _headers = <String, dynamic>{
+      r'Accept': 'application/json',
+      r'X-Tenant-ID': xTenantId,
+    };
     _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<RateHistoryOutputBody$Response>(
@@ -1071,6 +1103,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required NewRate$Request body,
   }) async {
@@ -1081,6 +1114,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -1162,6 +1196,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required RouteFields$Request body,
   }) async {
     final _extra = <String, dynamic>{};
@@ -1171,6 +1206,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -1214,6 +1250,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required RouteFields$Request body,
   }) async {
@@ -1224,6 +1261,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -1313,6 +1351,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String key,
     required SetSettingInputBody$Request body,
   }) async {
@@ -1323,6 +1362,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -1358,6 +1398,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String key,
     String? companyId,
     String? productId,
@@ -1373,7 +1414,10 @@ class _TenantClient extends TenantClient {
       r'staff_id': staffId,
     };
     queryParameters.removeWhere((k, v) => v == null);
-    final _headers = <String, dynamic>{r'Accept': 'application/json'};
+    final _headers = <String, dynamic>{
+      r'Accept': 'application/json',
+      r'X-Tenant-ID': xTenantId,
+    };
     _headers.removeWhere((k, v) => v == null);
     const Map<String, dynamic>? _data = null;
     final _options = _setStreamType<HistoryOutputBody$Response>(
@@ -1456,6 +1500,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required ShopFields$Request body,
   }) async {
     final _extra = <String, dynamic>{};
@@ -1465,6 +1510,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -1508,6 +1554,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required ShopFields$Request body,
   }) async {
@@ -1518,6 +1565,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -1607,6 +1655,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required StaffFields$Request body,
   }) async {
     final _extra = <String, dynamic>{};
@@ -1616,6 +1665,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -1659,6 +1709,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required StaffFields$Request body,
   }) async {
@@ -1669,6 +1720,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -1804,6 +1856,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required AssetFields$Request body,
   }) async {
     final _extra = <String, dynamic>{};
@@ -1813,6 +1866,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
@@ -1856,6 +1910,7 @@ class _TenantClient extends TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required AssetFields$Request body,
   }) async {
@@ -1866,6 +1921,7 @@ class _TenantClient extends TenantClient {
     final _headers = <String, dynamic>{
       r'Accept': 'application/json',
       r'Content-Type': 'application/json',
+      r'X-Tenant-ID': xTenantId,
     };
     _headers.removeWhere((k, v) => v == null);
     final _data = <String, dynamic>{};
