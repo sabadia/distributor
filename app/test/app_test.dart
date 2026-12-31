@@ -222,4 +222,100 @@ void main() {
       });
     }
   }
+
+  FakeServer stocked() => FakeServer()
+    ..records['/companies'] = [
+      {'id': 'c1', 'name': 'One', 'active': true},
+    ]
+    ..records['/godowns'] = [
+      {'id': 'g1', 'name': 'Main', 'active': true},
+    ]
+    ..records['/products'] = [
+      {'id': 'p1', 'company_id': 'c1', 'name': 'Soap', 'pack_name': 'carton', 'pack_size': 12, 'active': true},
+    ];
+
+  Future<void> openBooks(WidgetTester tester, FakeServer server) async {
+    await pumpApp(tester, server: server, size: const Size(360, 740));
+    await tester.tap(find.byIcon(Icons.inventory_2_outlined));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> pick(WidgetTester tester, String label, String value) async {
+    await tester.ensureVisible(find.widgetWithText(DropdownButtonFormField<String>, label));
+    await tester.tap(find.widgetWithText(DropdownButtonFormField<String>, label));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text(value).last);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> type(WidgetTester tester, String label, String value) async {
+    await tester.ensureVisible(find.widgetWithText(TextFormField, label));
+    await tester.enterText(find.widgetWithText(TextFormField, label), value);
+  }
+
+  testWidgets('stock is shown in packs, with value only when the server sends it', (tester) async {
+    final server = stocked();
+    await openBooks(tester, server);
+    expect(find.text('2 carton + 6'), findsOneWidget);
+    expect(find.text('Main · ৳2500.00'), findsOneWidget);
+
+    await openBooks(tester, stocked()..permissions = const ['stock.read', 'masters.read']);
+    expect(find.text('Main'), findsOneWidget);
+    expect(find.text('New entry'), findsNothing);
+    expect(find.text('Company account'), findsNothing);
+  });
+
+  testWidgets('a purchase is sent with its lines', (tester) async {
+    final server = stocked();
+    await openBooks(tester, server);
+    await tester.tap(find.text('New entry'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Purchase').last);
+    await tester.pumpAndSettle();
+
+    await pick(tester, 'Company', 'One');
+    await pick(tester, 'Godown', 'Main');
+    await type(tester, 'Invoice number', 'INV-2');
+    await type(tester, 'Invoice total', '120.50');
+    await tester.pumpAndSettle();
+    await pick(tester, 'Product', 'Soap');
+    await type(tester, 'Pieces billed', '12');
+    await type(tester, 'Cost per piece', '10');
+    await tester.ensureVisible(find.text('Save'));
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+
+    final (path, body) = server.posted.single;
+    expect(path, '/purchases');
+    expect(body, {
+      'company_id': 'c1',
+      'godown_id': 'g1',
+      'reference': 'INV-2',
+      'invoice_total': '120.50',
+      'lines': [
+        {'product_id': 'p1', 'quantity': 12, 'unit_cost': '10'},
+      ],
+    });
+  });
+
+  testWidgets('the company account shows the balance, and an entry can be reversed', (tester) async {
+    final server = stocked();
+    await openBooks(tester, server);
+    await tester.tap(find.text('Company account'));
+    await tester.pumpAndSettle();
+    expect(find.text('Paid ahead'), findsOneWidget);
+    expect(find.text('৳299.50'), findsOneWidget);
+    expect(find.text('−৳299.50'), findsOneWidget);
+
+    await tester.tap(find.text('Entries'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byIcon(Icons.undo));
+    await tester.pumpAndSettle();
+    await type(tester, 'Reason', 'entered twice');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    final (path, body) = server.posted.single;
+    expect(path, '/documents/d1/reverse');
+    expect(body, {'reason': 'entered twice'});
+  });
 }

@@ -1,0 +1,26 @@
+schema_version: 1
+id: 01a2ccf2-e4ec-76e7-af7a-9611b8838d1e
+status: draft
+created_at: '2026-12-31T16:33:20Z'
+updated_at: '2026-12-31T16:33:20Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Enter purchases, payments, returns, stock changes and reversals in the app and see stock and company balances
+constraints: []
+rejected: []
+assumptions: []
+falsifier: A form sends a body the server rejects, or stock values show without costs.read
+evidence: []
+links:
+- path: app/lib/books/books_screen.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

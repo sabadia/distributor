@@ -19,6 +19,8 @@ class AppShell extends ConsumerWidget {
       (path: '/', icon: Icons.home_outlined, label: l10n.home),
       if (ref.watch(canProvider('masters.read'))) (path: '/masters', icon: Icons.list_alt, label: l10n.records),
       if (ref.watch(canProvider('prices.read'))) (path: '/prices', icon: Icons.sell_outlined, label: l10n.prices),
+      if (ref.watch(canProvider('stock.read')) || ref.watch(canProvider('ledger.read')))
+        (path: '/books', icon: Icons.inventory_2_outlined, label: l10n.stock),
       if (ref.watch(canProvider('settings.read'))) (path: '/business', icon: Icons.tune, label: l10n.rules),
     ];
     // A bar needs at least two places to go.

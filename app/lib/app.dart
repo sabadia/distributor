@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'auth/auth_controller.dart';
+import 'books/books_screen.dart';
 import 'l10n/app_localizations.dart';
 import 'masters/masters_screen.dart';
 import 'masters/resources.dart';
@@ -50,6 +51,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             ],
           ),
           GoRoute(path: '/prices', builder: (context, state) => const PricesScreen()),
+          GoRoute(path: '/books', builder: (context, state) => const BooksScreen()),
           GoRoute(path: '/business', builder: (context, state) => const BusinessScreen()),
         ],
       ),

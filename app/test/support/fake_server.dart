@@ -28,6 +28,13 @@ class FakeServer implements HttpClientAdapter {
 
   /// What the signed-in user may do in the selected distributor.
   List<String> permissions = const [
+    'stock.read',
+    'stock.move',
+    'stock.adjust',
+    'ledger.read',
+    'ledger.reverse',
+    'purchases.write',
+    'payments.write',
     'masters.read',
     'masters.write',
     'shops.write',
@@ -37,6 +44,9 @@ class FakeServer implements HttpClientAdapter {
     'settings.read',
     'settings.write',
   ];
+
+  /// Documents posted, as sent.
+  final posted = <(String, Map<String, Object?>)>[];
 
   /// Records by collection path, as the server would list them.
   final records = <String, List<Map<String, Object?>>>{};
@@ -124,6 +134,56 @@ class FakeServer implements HttpClientAdapter {
             },
           ],
         });
+      case '/stock':
+        return _reply(200, {
+          'items': [
+            {
+              'product_id': 'p1',
+              'godown_id': 'g1',
+              'bucket': 'saleable',
+              'quantity': 30,
+              if (permissions.contains('costs.read')) 'value': '2500.0000',
+            },
+          ],
+        });
+      case '/documents':
+        return _reply(200, {
+          'items': [
+            {
+              'id': 'd1',
+              'date': '2027-01-02',
+              'kind': 'purchase',
+              'company_id': 'c1',
+              'reference': 'INV-1',
+              'memo': '',
+              'reversed': false,
+            },
+          ],
+        });
+      case '/companies/c1/statement':
+        return _reply(200, {
+          'items': [
+            {
+              'document_id': 'd1',
+              'date': '2027-01-02',
+              'kind': 'purchase',
+              'reference': 'INV-1',
+              'change': '1200.5000',
+              'balance': '1200.5000',
+            },
+            {
+              'document_id': 'd2',
+              'date': '2027-01-03',
+              'kind': 'payment',
+              'reference': '',
+              'change': '-1500.0000',
+              'balance': '-299.5000',
+            },
+          ],
+        });
+      case '/purchases' || '/payments' || '/documents/d1/reverse':
+        posted.add((options.path, body));
+        return _reply(201, {'id': 'd2'});
       default:
         if (options.path.startsWith('/settings/') && options.method == 'PUT') {
           final setting = settings.firstWhere((s) => options.path == '/settings/${s['key']}');
@@ -132,7 +192,16 @@ class FakeServer implements HttpClientAdapter {
           setting['changed'] = value.isNotEmpty;
           return _reply(204);
         }
-        const collections = {'/companies', '/brands', '/product-groups', '/products', '/routes', '/areas', '/shops'};
+        const collections = {
+          '/companies',
+          '/brands',
+          '/product-groups',
+          '/products',
+          '/routes',
+          '/areas',
+          '/shops',
+          '/godowns',
+        };
         if (!collections.contains(options.path)) return _reply(404);
         final items = records.putIfAbsent(options.path, () => []);
         if (options.method == 'GET') return _reply(200, {'items': items});
