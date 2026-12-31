@@ -4,6 +4,7 @@ package config
 import (
 	"fmt"
 	"log/slog"
+	"strings"
 )
 
 // Config is the process configuration.
@@ -11,6 +12,8 @@ type Config struct {
 	Addr        string
 	DatabaseURL string
 	TokenSecret string
+	// CORSOrigins are the web origins allowed to call the API.
+	CORSOrigins []string
 	LogLevel    slog.Level
 }
 
@@ -27,5 +30,10 @@ func Load(getenv func(string) string) (Config, error) {
 	}
 	cfg.DatabaseURL = getenv("APP_DATABASE_URL")
 	cfg.TokenSecret = getenv("APP_TOKEN_SECRET")
+	for _, origin := range strings.Split(getenv("APP_CORS_ORIGINS"), ",") {
+		if origin = strings.TrimSpace(origin); origin != "" {
+			cfg.CORSOrigins = append(cfg.CORSOrigins, origin)
+		}
+	}
 	return cfg, nil
 }

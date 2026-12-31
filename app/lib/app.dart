@@ -2,16 +2,33 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'auth/auth_controller.dart';
 import 'l10n/app_localizations.dart';
 import 'screens/home_screen.dart';
+import 'screens/login_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/splash_screen.dart';
 import 'settings/settings.dart';
 import 'settings/system_accent.dart';
 import 'theme/theme.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
+  final changed = ValueNotifier(0);
+  ref.listen(authProvider, (_, _) => changed.value++);
   final router = GoRouter(
+    refreshListenable: changed,
+    redirect: (context, state) {
+      final auth = ref.read(authProvider);
+      final at = state.matchedLocation;
+      // Settings stay reachable signed out, to pick a language before signing in.
+      if (at == '/settings') return null;
+      if (auth.hasError || (auth.isLoading && !auth.hasValue)) return at == '/splash' ? null : '/splash';
+      if (auth.value == null) return at == '/login' ? null : '/login';
+      return at == '/login' || at == '/splash' ? '/' : null;
+    },
     routes: [
+      GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
+      GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
       GoRoute(
         path: '/',
         builder: (context, state) => const HomeScreen(),
@@ -20,6 +37,7 @@ final routerProvider = Provider<GoRouter>((ref) {
     ],
   );
   ref.onDispose(router.dispose);
+  ref.onDispose(changed.dispose);
   return router;
 });
 
