@@ -1,0 +1,31 @@
+schema_version: 1
+id: 01a2cc61-df0a-7e66-80bc-094de9f5ead5
+status: draft
+created_at: '2026-12-31T13:54:55Z'
+updated_at: '2026-12-31T13:54:55Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Tenant isolation enforced by the database, so a query bug cannot show one distributor another's data
+constraints: []
+rejected:
+- option: tenant filtering only in application queries
+  reason: ''
+assumptions: []
+falsifier: a server-role session reads or writes another tenant's row, or reads a password hash
+evidence: []
+links:
+- path: api/internal/postgres/migrations/00001_identity.sql
+  start_line: null
+  end_line: null
+- path: api/internal/postgres/postgres.go
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
