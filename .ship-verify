@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Local checks run before every merge: the same ones CI runs.
+set -euo pipefail
+cd "$(dirname "$0")"
+
+if [ -f api/go.mod ]; then make -C api verify; fi
+if [ -f app/pubspec.yaml ]; then
+  (cd app && dart format --output=none --set-exit-if-changed lib test && flutter analyze && flutter test)
+fi
