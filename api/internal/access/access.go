@@ -28,12 +28,23 @@ const (
 	// CostsRead shows what the distributor pays and earns.
 	CostsRead Permission = "costs.read"
 	// DiscountExtra allows a discount beyond the running offers.
-	DiscountExtra Permission = "discount.extra"
+	DiscountExtra  Permission = "discount.extra"
+	PurchasesWrite Permission = "purchases.write"
+	PaymentsWrite  Permission = "payments.write"
+	// StockRead shows quantities; values also need CostsRead.
+	StockRead     Permission = "stock.read"
+	StockMove     Permission = "stock.move"
+	StockAdjust   Permission = "stock.adjust"
+	LedgerRead    Permission = "ledger.read"
+	LedgerReverse Permission = "ledger.reverse"
 )
 
 // All returns every permission.
 func All() []Permission {
-	return []Permission{MembersRead, SettingsRead, SettingsWrite, MastersRead, MastersWrite, ShopsWrite, PricesRead, PricesWrite, CostsRead, DiscountExtra}
+	return []Permission{
+		MembersRead, SettingsRead, SettingsWrite, MastersRead, MastersWrite, ShopsWrite, PricesRead, PricesWrite, CostsRead, DiscountExtra,
+		PurchasesWrite, PaymentsWrite, StockRead, StockMove, StockAdjust, LedgerRead, LedgerReverse,
+	}
 }
 
 // Owner holds every permission, and a tenant cannot take any away, so a
@@ -44,13 +55,16 @@ var field = []Permission{MastersRead, PricesRead}
 
 // defaults are the platform's role permissions. A tenant may override them.
 var defaults = map[string][]Permission{
-	"manager":    {MembersRead, SettingsRead, MastersRead, MastersWrite, ShopsWrite, PricesRead, PricesWrite, CostsRead, DiscountExtra},
-	"accountant": {MembersRead, SettingsRead, MastersRead, PricesRead, CostsRead},
-	"auditor":    {MembersRead, SettingsRead, MastersRead, PricesRead, CostsRead},
+	"manager": {
+		MembersRead, SettingsRead, MastersRead, MastersWrite, ShopsWrite, PricesRead, PricesWrite, CostsRead, DiscountExtra,
+		PurchasesWrite, PaymentsWrite, StockRead, StockMove, StockAdjust, LedgerRead, LedgerReverse,
+	},
+	"accountant": {MembersRead, SettingsRead, MastersRead, PricesRead, CostsRead, PaymentsWrite, StockRead, LedgerRead},
+	"auditor":    {MembersRead, SettingsRead, MastersRead, PricesRead, CostsRead, StockRead, LedgerRead},
 	"cashier":    field,
-	"godown":     field,
-	"supervisor": {MastersRead, ShopsWrite, PricesRead},
-	"sr":         {MastersRead, ShopsWrite, PricesRead},
+	"godown":     {MastersRead, PricesRead, StockRead, StockMove},
+	"supervisor": {MastersRead, ShopsWrite, PricesRead, StockRead},
+	"sr":         {MastersRead, ShopsWrite, PricesRead, StockRead},
 	"delivery":   field,
 	"driver":     nil,
 }

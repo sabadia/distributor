@@ -14,6 +14,7 @@ import (
 
 	"github.com/sabadia/distributor/api/internal/access"
 	"github.com/sabadia/distributor/api/internal/auth"
+	"github.com/sabadia/distributor/api/internal/books"
 	"github.com/sabadia/distributor/api/internal/catalog"
 	"github.com/sabadia/distributor/api/internal/pricing"
 	"github.com/sabadia/distributor/api/internal/settings"
@@ -28,6 +29,7 @@ type options struct {
 	settings   *settings.Service
 	catalog    *catalog.Service
 	pricing    *pricing.Service
+	books      *books.Service
 }
 
 // Option changes how the handler behaves.
@@ -48,6 +50,9 @@ func WithCatalog(svc *catalog.Service) Option { return func(s *options) { s.cata
 
 // WithPricing sets the service behind the price operations.
 func WithPricing(svc *pricing.Service) Option { return func(s *options) { s.pricing = svc } }
+
+// WithBooks sets the service behind the ledger operations.
+func WithBooks(svc *books.Service) Option { return func(s *options) { s.books = svc } }
 
 // New returns the HTTP handler and the API it serves.
 // svc may be nil when only the contract is needed.
@@ -70,6 +75,7 @@ func New(log *slog.Logger, svc *auth.Service, opts ...Option) (http.Handler, hum
 	registerSettings(g, set.settings, set.catalog)
 	registerPricing(g, set.pricing)
 	registerSchemes(g, set.pricing)
+	registerBooks(g, set.books)
 	registerCatalog(g, set.catalog)
 	registerPlaces(g, set.catalog)
 	return router, api

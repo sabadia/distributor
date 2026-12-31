@@ -3,6 +3,7 @@ package httpapi_test
 import (
 	"log/slog"
 	"net/http"
+	"regexp"
 	"testing"
 
 	"github.com/danielgtaylor/huma/v2"
@@ -36,6 +37,8 @@ func (s server) items(tenantID, token, path string) []any {
 	return items
 }
 
+var anID = regexp.MustCompile(`[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}`)
+
 func (s server) itemProperties(path string) map[string]*huma.Schema {
 	s.t.Helper()
 	_, api := httpapi.New(slog.New(slog.DiscardHandler), nil)
@@ -47,7 +50,7 @@ func (s server) itemProperties(path string) map[string]*huma.Schema {
 		}
 		return schema
 	}
-	body := follow(doc.Paths[path].Get.Responses["200"].Content["application/json"].Schema)
+	body := follow(doc.Paths[anID.ReplaceAllString(path, "{id}")].Get.Responses["200"].Content["application/json"].Schema)
 	return follow(body.Properties["items"].Items).Properties
 }
 

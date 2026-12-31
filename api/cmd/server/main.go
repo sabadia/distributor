@@ -23,6 +23,7 @@ import (
 	_ "time/tzdata" // tenants choose a time zone
 
 	"github.com/sabadia/distributor/api/internal/auth"
+	"github.com/sabadia/distributor/api/internal/books"
 	"github.com/sabadia/distributor/api/internal/catalog"
 	"github.com/sabadia/distributor/api/internal/config"
 	"github.com/sabadia/distributor/api/internal/httpapi"
@@ -67,6 +68,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdin i
 		httpapi.WithAccess(postgres.NewAccessStore(pool)),
 		httpapi.WithCatalog(catalog.NewService(postgres.NewCatalogStore(pool))),
 		httpapi.WithSettings(settings.NewService(postgres.NewSettingsStore(pool), time.Now)),
+		httpapi.WithBooks(books.NewService(postgres.NewBookStore(pool), settings.NewService(postgres.NewSettingsStore(pool), time.Now))),
 		httpapi.WithPricing(pricing.NewService(postgres.NewRateStore(pool), postgres.NewCatalogStore(pool),
 			settings.NewService(postgres.NewSettingsStore(pool), time.Now))))
 	srv := &http.Server{
