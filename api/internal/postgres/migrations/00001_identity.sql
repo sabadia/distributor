@@ -5,9 +5,10 @@
 -- +goose StatementBegin
 DO $$
 BEGIN
-    IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'distributor_app') THEN
-        CREATE ROLE distributor_app NOLOGIN;
-    END IF;
+    CREATE ROLE distributor_app NOLOGIN;
+EXCEPTION
+    -- Roles are shared by the cluster: it exists, or another database is creating it now.
+    WHEN duplicate_object OR unique_violation THEN NULL;
 END
 $$;
 -- +goose StatementEnd
