@@ -20,11 +20,13 @@ import (
 	"strings"
 	"syscall"
 	"time"
+	_ "time/tzdata" // tenants choose a time zone
 
 	"github.com/sabadia/distributor/api/internal/auth"
 	"github.com/sabadia/distributor/api/internal/config"
 	"github.com/sabadia/distributor/api/internal/httpapi"
 	"github.com/sabadia/distributor/api/internal/postgres"
+	"github.com/sabadia/distributor/api/internal/settings"
 )
 
 func main() {
@@ -60,7 +62,8 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdin i
 		return fmt.Errorf("APP_TOKEN_SECRET: %w", err)
 	}
 	handler, _ := httpapi.New(log, svc, httpapi.TrustProxy(cfg.TrustProxy),
-		httpapi.WithAccess(postgres.NewAccessStore(pool)))
+		httpapi.WithAccess(postgres.NewAccessStore(pool)),
+		httpapi.WithSettings(settings.NewService(postgres.NewSettingsStore(pool), time.Now)))
 	srv := &http.Server{
 		Addr:              cfg.Addr,
 		Handler:           httpapi.CORS(cfg.CORSOrigins, handler),
