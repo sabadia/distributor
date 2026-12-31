@@ -1,5 +1,5 @@
-// Package catalog holds what a distributor sells: companies, their brands and
-// product groups, and products. Nothing is deleted; it is made inactive.
+// Package catalog holds a distributor's master records: what it sells and to
+// whom, where, and with what. Nothing is deleted; it is made inactive.
 package catalog
 
 import (
@@ -16,7 +16,7 @@ import (
 var (
 	ErrNotFound  = errors.New("not found")
 	ErrDuplicate = errors.New("that name or code is already used")
-	ErrReference = errors.New("the company, brand or group does not exist or belongs to another company")
+	ErrReference = errors.New("a record it refers to does not exist or does not fit")
 	ErrInvalid   = errors.New("invalid value")
 )
 
@@ -72,6 +72,7 @@ type Store interface {
 	SaveLabel(ctx context.Context, tenantID uuid.UUID, kind LabelKind, l Label) (uuid.UUID, error)
 	Products(ctx context.Context, tenantID uuid.UUID) ([]Product, error)
 	SaveProduct(ctx context.Context, tenantID uuid.UUID, p Product) (uuid.UUID, error)
+	Places
 }
 
 // Service validates what goes into the store.

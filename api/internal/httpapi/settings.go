@@ -38,6 +38,8 @@ type setSettingInput struct {
 		EffectiveFrom string `json:"effective_from,omitempty" format:"date" doc:"Today or later; today when left out"`
 		CompanyID     string `json:"company_id,omitempty" format:"uuid" doc:"Set for one company only"`
 		ProductID     string `json:"product_id,omitempty" format:"uuid" doc:"Set for one product only"`
+		RouteID       string `json:"route_id,omitempty" format:"uuid" doc:"Set for one route only"`
+		StaffID       string `json:"staff_id,omitempty" format:"uuid" doc:"Set for one staff member only"`
 	}
 }
 
@@ -46,6 +48,8 @@ type historyInput struct {
 	Key       string `path:"key"`
 	CompanyID string `query:"company_id" format:"uuid"`
 	ProductID string `query:"product_id" format:"uuid"`
+	RouteID   string `query:"route_id" format:"uuid"`
+	StaffID   string `query:"staff_id" format:"uuid"`
 }
 
 type changeBody struct {
@@ -59,33 +63,57 @@ type historyOutput struct {
 	}
 }
 
+// placeIDs name at most one record a value is set for.
+type placeIDs struct{ company, product, route, staff string }
+
+// find reports whether items holds id.
+func find[T any](items []T, err error, id uuid.UUID, idOf func(T) uuid.UUID) (bool, error) {
+	return slices.ContainsFunc(items, func(v T) bool { return idOf(v) == id }), err
+}
+
 // place turns the ids of a request into where a value is set, checking that it exists.
-func place(ctx context.Context, masters *catalog.Service, companyID, productID string) (settings.Scope, error) {
+func place(ctx context.Context, masters *catalog.Service, ids placeIDs) (settings.Scope, error) {
 	tenantID := actorFrom(ctx).TenantID
-	company, product := optionalID(companyID), optionalID(productID)
-	switch {
-	case company == uuid.Nil && product == uuid.Nil:
-		return settings.Scope{Level: settings.Tenant}, nil
-	case company != uuid.Nil && product != uuid.Nil:
-		return settings.Scope{}, huma.Error422UnprocessableEntity("give a company or a product, not both")
-	case company != uuid.Nil:
-		items, err := masters.Companies(ctx, tenantID)
-		if err != nil {
-			return settings.Scope{}, err
-		}
-		if slices.ContainsFunc(items, func(c catalog.Company) bool { return c.ID == company }) {
-			return settings.Scope{Level: settings.Company, ID: company}, nil
-		}
-	default:
-		items, err := masters.Products(ctx, tenantID)
-		if err != nil {
-			return settings.Scope{}, err
-		}
-		if slices.ContainsFunc(items, func(p catalog.Product) bool { return p.ID == product }) {
-			return settings.Scope{Level: settings.Product, ID: product}, nil
+	given := []settings.Scope{}
+	for _, s := range []settings.Scope{
+		{Level: settings.Company, ID: optionalID(ids.company)},
+		{Level: settings.Product, ID: optionalID(ids.product)},
+		{Level: settings.Route, ID: optionalID(ids.route)},
+		{Level: settings.Staff, ID: optionalID(ids.staff)},
+	} {
+		if s.ID != uuid.Nil {
+			given = append(given, s)
 		}
 	}
-	return settings.Scope{}, huma.Error404NotFound("there is no such company or product")
+	if len(given) == 0 {
+		return settings.Scope{Level: settings.Tenant}, nil
+	}
+	if len(given) > 1 {
+		return settings.Scope{}, huma.Error422UnprocessableEntity("give only one of company, product, route or staff")
+	}
+	at, found, err := given[0], false, error(nil)
+	switch at.Level {
+	case settings.Company:
+		items, e := masters.Companies(ctx, tenantID)
+		found, err = find(items, e, at.ID, func(v catalog.Company) uuid.UUID { return v.ID })
+	case settings.Product:
+		items, e := masters.Products(ctx, tenantID)
+		found, err = find(items, e, at.ID, func(v catalog.Product) uuid.UUID { return v.ID })
+	case settings.Route:
+		items, e := masters.Routes(ctx, tenantID)
+		found, err = find(items, e, at.ID, func(v catalog.Route) uuid.UUID { return v.ID })
+	case settings.Staff:
+		items, e := masters.Staff(ctx, tenantID)
+		found, err = find(items, e, at.ID, func(v catalog.Staff) uuid.UUID { return v.ID })
+	case settings.Tenant:
+	}
+	if err != nil {
+		return settings.Scope{}, err
+	}
+	if !found {
+		return settings.Scope{}, huma.Error404NotFound("there is no such company, product, route or staff member")
+	}
+	return at, nil
 }
 
 func registerSettings(g guard, svc *settings.Service, masters *catalog.Service) {
@@ -131,7 +159,7 @@ func registerSettings(g guard, svc *settings.Service, masters *catalog.Service) 
 			}
 		}
 		actor := actorFrom(ctx)
-		at, err := place(ctx, masters, in.Body.CompanyID, in.Body.ProductID)
+		at, err := place(ctx, masters, placeIDs{in.Body.CompanyID, in.Body.ProductID, in.Body.RouteID, in.Body.StaffID})
 		if err != nil {
 			return nil, fail(ctx, err)
 		}
@@ -144,7 +172,7 @@ func registerSettings(g guard, svc *settings.Service, masters *catalog.Service) 
 	huma.Register(g.api, g.operation("list-setting-changes", http.MethodGet, "/settings/{key}/changes",
 		"Past and scheduled changes to one rule", access.SettingsRead),
 		func(ctx context.Context, in *historyInput) (*historyOutput, error) {
-			at, err := place(ctx, masters, in.CompanyID, in.ProductID)
+			at, err := place(ctx, masters, placeIDs{in.CompanyID, in.ProductID, in.RouteID, in.StaffID})
 			if err != nil {
 				return nil, fail(ctx, err)
 			}

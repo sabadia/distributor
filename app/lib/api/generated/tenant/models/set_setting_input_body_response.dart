@@ -19,6 +19,12 @@ class SetSettingInputBody$Response {
     /// Set for one product only
     this.productId,
 
+    /// Set for one route only
+    this.routeId,
+
+    /// Set for one staff member only
+    this.staffId,
+
     /// Empty returns to the platform default
     required this.value,
   });
@@ -41,6 +47,14 @@ class SetSettingInputBody$Response {
   /// Set for one product only
   @JsonKey(name: "product_id", disallowNullValue: true, includeIfNull: false)
   final String? productId;
+
+  /// Set for one route only
+  @JsonKey(name: "route_id", disallowNullValue: true, includeIfNull: false)
+  final String? routeId;
+
+  /// Set for one staff member only
+  @JsonKey(name: "staff_id", disallowNullValue: true, includeIfNull: false)
+  final String? staffId;
 
   /// Empty returns to the platform default
   @JsonKey(required: true, disallowNullValue: true)

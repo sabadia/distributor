@@ -98,12 +98,6 @@ func (s *CatalogStore) Products(ctx context.Context, tenantID uuid.UUID) ([]cata
 
 // SaveProduct implements catalog.Store. A product never moves to another company.
 func (s *CatalogStore) SaveProduct(ctx context.Context, tenantID uuid.UUID, p catalog.Product) (uuid.UUID, error) {
-	optional := func(id uuid.UUID) *uuid.UUID {
-		if id == uuid.Nil {
-			return nil
-		}
-		return &id
-	}
 	args := []any{
 		tenantID, p.CompanyID, optional(p.BrandID), optional(p.GroupID), p.Code, p.Name, p.NameBn,
 		p.PackName, p.PackSize, p.WeightGrams, p.Active,
@@ -117,4 +111,12 @@ func (s *CatalogStore) SaveProduct(ctx context.Context, tenantID uuid.UUID, p ca
 		UPDATE products SET brand_id = $3, group_id = $4, code = $5, name = $6, name_bn = $7,
 		       pack_name = $8, pack_size = $9, weight_grams = nullif($10, '')::numeric, active = $11
 		WHERE tenant_id = $1 AND company_id = $2 AND id = $12 RETURNING id`, append(args, p.ID)...)
+}
+
+// optional turns the zero id into NULL.
+func optional(id uuid.UUID) *uuid.UUID {
+	if id == uuid.Nil {
+		return nil
+	}
+	return &id
 }

@@ -78,12 +78,17 @@ type updateInput[F any] struct {
 type resource[T, F any] struct {
 	// one and many name the operations; path is the collection.
 	one, many, path string
-	list            func(ctx context.Context, tenantID uuid.UUID) ([]T, error)
-	save            func(ctx context.Context, tenantID, id uuid.UUID, fields F) (uuid.UUID, error)
+	// write is the permission to change it; masters.write when empty.
+	write access.Permission
+	list  func(ctx context.Context, tenantID uuid.UUID) ([]T, error)
+	save  func(ctx context.Context, tenantID, id uuid.UUID, fields F) (uuid.UUID, error)
 }
 
-// register adds list, create and update operations guarded by the masters permissions.
+// register adds list, create and update operations.
 func register[T, F any](g guard, r resource[T, F]) {
+	if r.write == "" {
+		r.write = access.MastersWrite
+	}
 	fail := func(ctx context.Context, err error) error {
 		switch {
 		case errors.Is(err, catalog.ErrNotFound):
@@ -118,13 +123,13 @@ func register[T, F any](g guard, r resource[T, F]) {
 			return out, nil
 		})
 
-	create := g.operation("create-"+r.one, http.MethodPost, r.path, "Create a "+r.one, access.MastersWrite)
+	create := g.operation("create-"+r.one, http.MethodPost, r.path, "Create a "+r.one, r.write)
 	create.DefaultStatus = http.StatusCreated
 	huma.Register(g.api, create, func(ctx context.Context, in *createInput[F]) (*idOutput, error) {
 		return save(ctx, uuid.Nil, in.Body)
 	})
 
-	huma.Register(g.api, g.operation("update-"+r.one, http.MethodPut, r.path+"/{id}", "Update a "+r.one, access.MastersWrite),
+	huma.Register(g.api, g.operation("update-"+r.one, http.MethodPut, r.path+"/{id}", "Update a "+r.one, r.write),
 		func(ctx context.Context, in *updateInput[F]) (*idOutput, error) {
 			id, err := uuid.Parse(in.ID)
 			if err != nil || id == uuid.Nil {

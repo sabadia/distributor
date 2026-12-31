@@ -18,11 +18,11 @@ func TestResolve(t *testing.T) {
 			name: "owner cannot be reduced", roles: []string{Owner},
 			overrides: []Override{{Owner, SettingsWrite, false}}, want: All(),
 		},
-		{name: "sales rep cannot change prices", roles: []string{"sr"}, want: []Permission{MastersRead, PricesRead}},
+		{name: "sales rep cannot change prices", roles: []string{"sr"}, want: []Permission{MastersRead, ShopsWrite, PricesRead}},
 		{
 			name: "tenant grants and removes", roles: []string{"sr"},
 			overrides: []Override{{"sr", MastersWrite, true}, {"sr", PricesRead, false}, {"cashier", MembersRead, true}},
-			want:      []Permission{MastersRead, MastersWrite},
+			want:      []Permission{MastersRead, MastersWrite, ShopsWrite},
 		},
 		{
 			name: "roles add up", roles: []string{"driver", "cashier"},
