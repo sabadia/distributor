@@ -10,8 +10,14 @@ class SetSettingInputBody$Response {
     /// A URL to the JSON Schema for this object.
     this.schema,
 
+    /// Set for one company only
+    this.companyId,
+
     /// Today or later; today when left out
     this.effectiveFrom,
+
+    /// Set for one product only
+    this.productId,
 
     /// Empty returns to the platform default
     required this.value,
@@ -24,9 +30,17 @@ class SetSettingInputBody$Response {
   @JsonKey(name: "\$schema", disallowNullValue: true, includeIfNull: false)
   final String? schema;
 
+  /// Set for one company only
+  @JsonKey(name: "company_id", disallowNullValue: true, includeIfNull: false)
+  final String? companyId;
+
   /// Today or later; today when left out
   @JsonKey(name: "effective_from", disallowNullValue: true, includeIfNull: false)
   final String? effectiveFrom;
+
+  /// Set for one product only
+  @JsonKey(name: "product_id", disallowNullValue: true, includeIfNull: false)
+  final String? productId;
 
   /// Empty returns to the platform default
   @JsonKey(required: true, disallowNullValue: true)

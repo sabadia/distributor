@@ -7,8 +7,14 @@ part 'set_setting_input_body_request.g.dart';
 @JsonSerializable(explicitToJson: true, includeIfNull: true, disallowUnrecognizedKeys: true)
 class SetSettingInputBody$Request {
   const SetSettingInputBody$Request({
+    /// Set for one company only
+    this.companyId,
+
     /// Today or later; today when left out
     this.effectiveFrom,
+
+    /// Set for one product only
+    this.productId,
 
     /// Empty returns to the platform default
     required this.value,
@@ -19,9 +25,17 @@ class SetSettingInputBody$Request {
       if (!const <String>{"\$schema"}.contains(entry.key)) entry.key: entry.value,
   });
 
+  /// Set for one company only
+  @JsonKey(name: "company_id", disallowNullValue: true, includeIfNull: false)
+  final String? companyId;
+
   /// Today or later; today when left out
   @JsonKey(name: "effective_from", disallowNullValue: true, includeIfNull: false)
   final String? effectiveFrom;
+
+  /// Set for one product only
+  @JsonKey(name: "product_id", disallowNullValue: true, includeIfNull: false)
+  final String? productId;
 
   /// Empty returns to the platform default
   @JsonKey(required: true, disallowNullValue: true)

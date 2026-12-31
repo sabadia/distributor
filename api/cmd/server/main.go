@@ -27,6 +27,7 @@ import (
 	"github.com/sabadia/distributor/api/internal/config"
 	"github.com/sabadia/distributor/api/internal/httpapi"
 	"github.com/sabadia/distributor/api/internal/postgres"
+	"github.com/sabadia/distributor/api/internal/pricing"
 	"github.com/sabadia/distributor/api/internal/settings"
 )
 
@@ -65,7 +66,9 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdin i
 	handler, _ := httpapi.New(log, svc, httpapi.TrustProxy(cfg.TrustProxy),
 		httpapi.WithAccess(postgres.NewAccessStore(pool)),
 		httpapi.WithCatalog(catalog.NewService(postgres.NewCatalogStore(pool))),
-		httpapi.WithSettings(settings.NewService(postgres.NewSettingsStore(pool), time.Now)))
+		httpapi.WithSettings(settings.NewService(postgres.NewSettingsStore(pool), time.Now)),
+		httpapi.WithPricing(pricing.NewService(postgres.NewRateStore(pool), postgres.NewCatalogStore(pool),
+			settings.NewService(postgres.NewSettingsStore(pool), time.Now))))
 	srv := &http.Server{
 		Addr:              cfg.Addr,
 		Handler:           httpapi.CORS(cfg.CORSOrigins, handler),

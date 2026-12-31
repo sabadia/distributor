@@ -55,6 +55,77 @@
         ],
         "type": "object"
       },
+      "CostBody": {
+        "additionalProperties": false,
+        "properties": {
+          "cost": {
+            "description": "Paid by the distributor, per piece",
+            "type": "string"
+          },
+          "cost_vat": {
+            "description": "VAT contained in the cost",
+            "type": "string"
+          },
+          "margin": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "cost",
+          "cost_vat",
+          "margin"
+        ],
+        "type": "object"
+      },
+      "DatedRate": {
+        "additionalProperties": false,
+        "properties": {
+          "amount": {
+            "description": "The company's rate",
+            "maxLength": 20,
+            "type": "string"
+          },
+          "buy_qty": {
+            "format": "int64",
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cash_off": {
+            "description": "Taken off each piece",
+            "maxLength": 20,
+            "type": "string"
+          },
+          "effective_from": {
+            "format": "date",
+            "type": "string"
+          },
+          "free_qty": {
+            "format": "int64",
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "per": {
+            "enum": [
+              "piece",
+              "pack"
+            ],
+            "type": "string"
+          },
+          "shop_price": {
+            "description": "Fixed price to shops, instead of the calculated one",
+            "maxLength": 20,
+            "type": "string"
+          }
+        },
+        "required": [
+          "effective_from",
+          "amount",
+          "per"
+        ],
+        "type": "object"
+      },
       "ErrorDetail": {
         "additionalProperties": false,
         "properties": {
@@ -433,6 +504,133 @@
         ],
         "type": "object"
       },
+      "NewRate": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "example": "https://example.com/schemas/NewRate.json",
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "amount": {
+            "description": "The company's rate",
+            "maxLength": 20,
+            "type": "string"
+          },
+          "buy_qty": {
+            "format": "int64",
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "cash_off": {
+            "description": "Taken off each piece",
+            "maxLength": 20,
+            "type": "string"
+          },
+          "effective_from": {
+            "description": "Today or later; today when left out",
+            "format": "date",
+            "type": "string"
+          },
+          "free_qty": {
+            "format": "int64",
+            "maximum": 100000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "per": {
+            "enum": [
+              "piece",
+              "pack"
+            ],
+            "type": "string"
+          },
+          "shop_price": {
+            "description": "Fixed price to shops, instead of the calculated one",
+            "maxLength": 20,
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "per"
+        ],
+        "type": "object"
+      },
+      "PriceBody": {
+        "additionalProperties": false,
+        "properties": {
+          "buy_qty": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "costs": {
+            "$ref": "#/components/schemas/CostBody",
+            "description": "Only for those allowed to see costs"
+          },
+          "effective_from": {
+            "format": "date",
+            "type": "string"
+          },
+          "free_qty": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "pack_name": {
+            "type": "string"
+          },
+          "pack_size": {
+            "format": "int64",
+            "type": "integer"
+          },
+          "product_id": {
+            "type": "string"
+          },
+          "shop_price": {
+            "description": "Paid by shops, per piece",
+            "type": "string"
+          }
+        },
+        "required": [
+          "product_id",
+          "name",
+          "pack_name",
+          "pack_size",
+          "shop_price",
+          "buy_qty",
+          "free_qty",
+          "effective_from"
+        ],
+        "type": "object"
+      },
+      "PricesOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "example": "https://example.com/schemas/PricesOutputBody.json",
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "prices": {
+            "items": {
+              "$ref": "#/components/schemas/PriceBody"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "prices"
+        ],
+        "type": "object"
+      },
       "ProductBody": {
         "additionalProperties": false,
         "properties": {
@@ -511,6 +709,28 @@
         ],
         "type": "object"
       },
+      "RateHistoryOutputBody": {
+        "additionalProperties": false,
+        "properties": {
+          "$schema": {
+            "description": "A URL to the JSON Schema for this object.",
+            "example": "https://example.com/schemas/RateHistoryOutputBody.json",
+            "format": "uri",
+            "readOnly": true,
+            "type": "string"
+          },
+          "rates": {
+            "items": {
+              "$ref": "#/components/schemas/DatedRate"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "rates"
+        ],
+        "type": "object"
+      },
       "RefreshInputBody": {
         "additionalProperties": false,
         "properties": {
@@ -542,9 +762,19 @@
             "readOnly": true,
             "type": "string"
           },
+          "company_id": {
+            "description": "Set for one company only",
+            "format": "uuid",
+            "type": "string"
+          },
           "effective_from": {
             "description": "Today or later; today when left out",
             "format": "date",
+            "type": "string"
+          },
+          "product_id": {
+            "description": "Set for one product only",
+            "format": "uuid",
             "type": "string"
           },
           "value": {
@@ -1509,6 +1739,85 @@
         ]
       }
     },
+    "/prices": {
+      "get": {
+        "operationId": "list-prices",
+        "parameters": [
+          {
+            "description": "Today when left out",
+            "explode": false,
+            "in": "query",
+            "name": "date",
+            "schema": {
+              "description": "Today when left out",
+              "format": "date",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PricesOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "What each product costs on a day",
+        "tags": [
+          "tenant"
+        ]
+      }
+    },
     "/product-groups": {
       "get": {
         "operationId": "list-product-groups",
@@ -1989,6 +2298,161 @@
         ]
       }
     },
+    "/products/{id}/rates": {
+      "get": {
+        "operationId": "list-product-rates",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RateHistoryOutputBody"
+                }
+              }
+            },
+            "description": "OK"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Past and scheduled rates of a product",
+        "tags": [
+          "tenant"
+        ]
+      },
+      "post": {
+        "operationId": "set-product-rate",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NewRate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          },
+          "401": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Unprocessable Entity"
+          },
+          "500": {
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorModel"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "security": [
+          {
+            "bearer": []
+          }
+        ],
+        "summary": "Record a company rate",
+        "tags": [
+          "tenant"
+        ]
+      }
+    },
     "/settings": {
       "get": {
         "operationId": "list-settings",
@@ -2156,6 +2620,24 @@
             "name": "key",
             "required": true,
             "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "company_id",
+            "schema": {
+              "format": "uuid",
+              "type": "string"
+            }
+          },
+          {
+            "explode": false,
+            "in": "query",
+            "name": "product_id",
+            "schema": {
+              "format": "uuid",
               "type": "string"
             }
           }

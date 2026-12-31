@@ -40,6 +40,7 @@ var definitions = []Definition{
 	percent("pricing.commission_percent", "0", atProduct),
 	percent("pricing.vat_percent", "0", atProduct),
 	percent("pricing.collected_tax_percent", "0", atProduct),
+	{Key: "pricing.shop_price_decimals", Kind: Int, Default: "2", Max: 4, Levels: atCompany},
 	choice("pricing.delivery_price", atCompany, "order", "delivery"),
 
 	flag("credit.allowed", true, atSelling),
