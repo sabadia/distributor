@@ -14,30 +14,35 @@ import (
 
 	"github.com/sabadia/distributor/api/internal/access"
 	"github.com/sabadia/distributor/api/internal/auth"
+	"github.com/sabadia/distributor/api/internal/settings"
 )
 
 // Version is the API contract version.
 const Version = "0.1.0"
 
-type settings struct {
+type options struct {
 	trustProxy bool
 	access     access.Store
+	settings   *settings.Service
 }
 
 // Option changes how the handler behaves.
-type Option func(*settings)
+type Option func(*options)
 
 // TrustProxy takes the caller's address from X-Forwarded-For. Use it only when
 // every request arrives through a reverse proxy that appends that header.
-func TrustProxy(trust bool) Option { return func(s *settings) { s.trustProxy = trust } }
+func TrustProxy(trust bool) Option { return func(s *options) { s.trustProxy = trust } }
 
 // WithAccess sets where tenant roles are read from.
-func WithAccess(store access.Store) Option { return func(s *settings) { s.access = store } }
+func WithAccess(store access.Store) Option { return func(s *options) { s.access = store } }
+
+// WithSettings sets the service behind the business rule operations.
+func WithSettings(svc *settings.Service) Option { return func(s *options) { s.settings = svc } }
 
 // New returns the HTTP handler and the API it serves.
 // svc may be nil when only the contract is needed.
 func New(log *slog.Logger, svc *auth.Service, opts ...Option) (http.Handler, huma.API) {
-	var set settings
+	var set options
 	for _, opt := range opts {
 		opt(&set)
 	}
@@ -50,7 +55,9 @@ func New(log *slog.Logger, svc *auth.Service, opts ...Option) (http.Handler, hum
 	api := humachi.New(router, config)
 	registerHealth(api)
 	registerAuth(api, svc, log)
-	registerTenant(guard{api: api, auth: svc, store: set.access, log: log})
+	g := guard{api: api, auth: svc, store: set.access, log: log}
+	registerTenant(g)
+	registerSettings(g, set.settings)
 	return router, api
 }
 

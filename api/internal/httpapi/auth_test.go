@@ -8,6 +8,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/jackc/pgx/v5"
 
@@ -15,6 +16,7 @@ import (
 	"github.com/sabadia/distributor/api/internal/httpapi"
 	"github.com/sabadia/distributor/api/internal/postgres"
 	"github.com/sabadia/distributor/api/internal/postgres/pgtest"
+	"github.com/sabadia/distributor/api/internal/settings"
 )
 
 const (
@@ -52,7 +54,8 @@ func newServer(t *testing.T, change func(*auth.Options), options ...httpapi.Opti
 	svc, err := auth.NewService(postgres.NewAuthStore(pool), opts)
 	must(t, err)
 	logs := &bytes.Buffer{}
-	options = append(options, httpapi.WithAccess(postgres.NewAccessStore(pool)))
+	options = append(options, httpapi.WithAccess(postgres.NewAccessStore(pool)),
+		httpapi.WithSettings(settings.NewService(postgres.NewSettingsStore(pool), time.Now)))
 	h, _ := httpapi.New(slog.New(slog.NewJSONHandler(logs, nil)), svc, options...)
 	return server{t: t, handler: h, ownerURL: ownerURL, logs: logs}
 }

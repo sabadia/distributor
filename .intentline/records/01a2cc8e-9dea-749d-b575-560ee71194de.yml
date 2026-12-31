@@ -1,0 +1,33 @@
+schema_version: 1
+id: 01a2cc8e-9dea-749d-b575-560ee71194de
+status: draft
+created_at: '2026-12-31T14:43:48Z'
+updated_at: '2026-12-31T14:43:48Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Business rules are per tenant with platform defaults, and past values stay readable
+constraints: []
+rejected:
+- option: a formula builder
+  reason: ''
+- option: updating a row in place
+  reason: ''
+assumptions: []
+falsifier: a change rewrites what applied on an earlier day, or one tenant sees another's value
+evidence: []
+links:
+- path: api/internal/settings/settings.go
+  start_line: null
+  end_line: null
+- path: api/internal/settings/definitions.go
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
