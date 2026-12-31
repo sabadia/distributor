@@ -1,4 +1,5 @@
-// Command server runs the API, or prints its contract with `server openapi`.
+// Command server runs the API. `server openapi` prints its contract and
+// `server migrate` updates the database schema.
 package main
 
 import (
@@ -15,6 +16,7 @@ import (
 
 	"github.com/sabadia/distributor/api/internal/config"
 	"github.com/sabadia/distributor/api/internal/httpapi"
+	"github.com/sabadia/distributor/api/internal/postgres"
 )
 
 func main() {
@@ -29,7 +31,15 @@ func main() {
 
 func run(ctx context.Context, args []string, getenv func(string) string, stdout io.Writer) error {
 	if len(args) > 0 {
-		if args[0] != "openapi" {
+		switch args[0] {
+		case "openapi":
+		case "migrate":
+			url := getenv("APP_MIGRATE_DATABASE_URL")
+			if url == "" {
+				return errors.New("APP_MIGRATE_DATABASE_URL is not set")
+			}
+			return postgres.Migrate(ctx, url)
+		default:
 			return fmt.Errorf("unknown command %q", args[0])
 		}
 		_, api := httpapi.New(slog.New(slog.DiscardHandler))
