@@ -177,6 +177,12 @@ func (s *Service) Book(ctx context.Context, tenantID uuid.UUID) (Book, error) {
 	return Book{changes: changes, Today: today}, err
 }
 
+// TodayFor is the tenant's calendar day.
+func (s *Service) TodayFor(ctx context.Context, tenantID uuid.UUID) (time.Time, error) {
+	book, err := s.Book(ctx, tenantID)
+	return book.Today, err
+}
+
 // Today is the calendar day in the tenant's time zone, as midnight UTC.
 func (s *Service) today(changes []Change) (time.Time, error) {
 	zone, _ := Lookup(TimeZoneKey)

@@ -13,6 +13,7 @@ import (
 	"github.com/jackc/pgx/v5"
 
 	"github.com/sabadia/distributor/api/internal/auth"
+	"github.com/sabadia/distributor/api/internal/books"
 	"github.com/sabadia/distributor/api/internal/catalog"
 	"github.com/sabadia/distributor/api/internal/httpapi"
 	"github.com/sabadia/distributor/api/internal/postgres"
@@ -59,6 +60,7 @@ func newServer(t *testing.T, change func(*auth.Options), options ...httpapi.Opti
 	options = append(options, httpapi.WithAccess(postgres.NewAccessStore(pool)),
 		httpapi.WithCatalog(catalog.NewService(postgres.NewCatalogStore(pool))),
 		httpapi.WithSettings(settings.NewService(postgres.NewSettingsStore(pool), time.Now)),
+		httpapi.WithBooks(books.NewService(postgres.NewBookStore(pool), settings.NewService(postgres.NewSettingsStore(pool), time.Now))),
 		httpapi.WithPricing(pricing.NewService(postgres.NewRateStore(pool), postgres.NewCatalogStore(pool),
 			settings.NewService(postgres.NewSettingsStore(pool), time.Now))))
 	h, _ := httpapi.New(slog.New(slog.NewJSONHandler(logs, nil)), svc, options...)
