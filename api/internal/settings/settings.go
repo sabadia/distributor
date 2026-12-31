@@ -153,6 +153,30 @@ type Service struct {
 // NewService returns a service. now is the clock.
 func NewService(store Store, now func() time.Time) *Service { return &Service{store: store, now: now} }
 
+// Book is a tenant's rules, read once.
+type Book struct {
+	changes []Change
+	// Today is the current day in the tenant's time zone.
+	Today time.Time
+}
+
+// Value is the value of key on day, looking through chain from the most specific.
+func (b Book) Value(key string, day time.Time, chain ...Scope) string {
+	d, _ := Lookup(key)
+	value, _ := Resolve(d, b.changes, day, chain...)
+	return value
+}
+
+// Book reads a tenant's rules.
+func (s *Service) Book(ctx context.Context, tenantID uuid.UUID) (Book, error) {
+	changes, err := s.store.Changes(ctx, tenantID)
+	if err != nil {
+		return Book{}, err
+	}
+	today, err := s.today(changes)
+	return Book{changes: changes, Today: today}, err
+}
+
 // Today is the calendar day in the tenant's time zone, as midnight UTC.
 func (s *Service) today(changes []Change) (time.Time, error) {
 	zone, _ := Lookup(TimeZoneKey)
@@ -186,8 +210,8 @@ func (s *Service) All(ctx context.Context, tenantID uuid.UUID) ([]Current, error
 	return out, nil
 }
 
-// History returns every tenant-level change to key, oldest first, including ones still to come.
-func (s *Service) History(ctx context.Context, tenantID uuid.UUID, key string) ([]Change, error) {
+// History returns every change to key at one place, oldest first, including ones still to come.
+func (s *Service) History(ctx context.Context, tenantID uuid.UUID, key string, at Scope) ([]Change, error) {
 	if _, ok := Lookup(key); !ok {
 		return nil, ErrUnknownKey
 	}
@@ -195,15 +219,18 @@ func (s *Service) History(ctx context.Context, tenantID uuid.UUID, key string) (
 	if err != nil {
 		return nil, err
 	}
-	return slices.DeleteFunc(changes, func(c Change) bool { return c.Key != key || c.Level != Tenant }), nil
+	return slices.DeleteFunc(changes, func(c Change) bool { return c.Key != key || c.Level != at.Level || c.ScopeID != at.ID }), nil
 }
 
-// Set changes a tenant-level value from the given day; a zero day means today.
-// An empty value returns to the platform default.
-func (s *Service) Set(ctx context.Context, tenantID, userID uuid.UUID, key, value string, from time.Time) error {
+// Set changes a value at one place from the given day; a zero day means today.
+// An empty value returns to the level above. The caller checks that the place exists.
+func (s *Service) Set(ctx context.Context, tenantID, userID uuid.UUID, key, value string, from time.Time, at Scope) error {
 	d, ok := Lookup(key)
 	if !ok {
 		return ErrUnknownKey
+	}
+	if !slices.Contains(d.Levels, at.Level) {
+		return fmt.Errorf("%w: %s cannot be set for a %s", ErrInvalid, key, at.Level)
 	}
 	if value != "" {
 		if err := d.Check(value); err != nil {
@@ -224,5 +251,5 @@ func (s *Service) Set(ctx context.Context, tenantID, userID uuid.UUID, key, valu
 	if from.Before(today) {
 		return ErrPastDate
 	}
-	return s.store.Append(ctx, tenantID, userID, Change{Key: key, Level: Tenant, Value: value, EffectiveFrom: from})
+	return s.store.Append(ctx, tenantID, userID, Change{Key: key, Level: at.Level, ScopeID: at.ID, Value: value, EffectiveFrom: from})
 }

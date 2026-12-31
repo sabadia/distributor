@@ -4,7 +4,7 @@ import 'dart:convert' as convert;
 
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken, RequestOptions;
 import 'package:retrofit/retrofit.dart'
-    show RestApi, Extras, CancelRequest, GET, POST, PUT, ParseErrorLogger, Body, Headers, Path, Header;
+    show RestApi, Extras, CancelRequest, GET, POST, PUT, ParseErrorLogger, Body, Headers, Path, Query, Header;
 
 import 'models/company_fields_request.dart' show CompanyFields$Request;
 import 'models/history_output_body_response.dart' show HistoryOutputBody$Response;
@@ -14,7 +14,10 @@ import 'models/list_output_company_body_body_response.dart' show ListOutputCompa
 import 'models/list_output_label_body_body_response.dart' show ListOutputLabelBodyBody$Response;
 import 'models/list_output_product_body_body_response.dart' show ListOutputProductBodyBody$Response;
 import 'models/members_output_body_response.dart' show MembersOutputBody$Response;
+import 'models/new_rate_request.dart' show NewRate$Request;
+import 'models/prices_output_body_response.dart' show PricesOutputBody$Response;
 import 'models/product_fields_request.dart' show ProductFields$Request;
+import 'models/rate_history_output_body_response.dart' show RateHistoryOutputBody$Response;
 import 'models/set_setting_input_body_request.dart' show SetSettingInputBody$Request;
 import 'models/settings_output_body_response.dart' show SettingsOutputBody$Response;
 import 'models/tenant_output_body_response.dart' show TenantOutputBody$Response;
@@ -356,6 +359,52 @@ abstract class TenantClient {
     /// The distributor being worked in
     @Header('X-Tenant-ID') required String xTenantId,
   });
+  Future<PricesOutputBody$Response> _listPricesWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    String? date,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/prices",
+      options: _options,
+      queryParameters: <String, Object?>{if (date != null) "date": date},
+      cancelToken: cancelToken,
+    );
+    return PricesOutputBody$Response.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// What each product costs on a day
+  @GET('/prices')
+  Future<PricesOutputBody$Response> listPrices({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+
+    /// Today when left out
+    @Query('date') String? date,
+  });
   Future<ListOutputLabelBodyBody$Response> _listProductGroupsWithOptions({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -642,6 +691,100 @@ abstract class TenantClient {
     @Path('id') required String id,
     @Body() required ProductFields$Request body,
   });
+  Future<RateHistoryOutputBody$Response> _listProductRatesWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+    );
+    final response = await _transport.request<dynamic>(
+      "/products/" + id.toString() + "/rates",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return RateHistoryOutputBody$Response.fromJson(response.data as Map<String, Object?>);
+  }
+
+  /// Past and scheduled rates of a product
+  @GET('/products/{id}/rates')
+  Future<RateHistoryOutputBody$Response> listProductRates({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+  });
+  Future<void> _setProductRateWithOptions({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required NewRate$Request body,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+    );
+    await _transport.request<dynamic>(
+      "/products/" + id.toString() + "/rates",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+  }
+
+  /// Record a company rate
+  @POST('/products/{id}/rates')
+  @Headers({'Content-Type': 'application/json'})
+  Future<void> setProductRate({
+    @Extras()
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    @CancelRequest() CancelToken? cancelToken,
+    Options? options,
+    @Path('id') required String id,
+    @Body() required NewRate$Request body,
+  });
   Future<SettingsOutputBody$Response> _listSettingsWithOptions({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -746,6 +889,8 @@ abstract class TenantClient {
     CancelToken? cancelToken,
     Options? options,
     required String key,
+    String? companyId,
+    String? productId,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
@@ -756,6 +901,10 @@ abstract class TenantClient {
     final response = await _transport.request<dynamic>(
       "/settings/" + key.toString() + "/changes",
       options: _options,
+      queryParameters: <String, Object?>{
+        if (companyId != null) "company_id": companyId,
+        if (productId != null) "product_id": productId,
+      },
       cancelToken: cancelToken,
     );
     return HistoryOutputBody$Response.fromJson(response.data as Map<String, Object?>);
@@ -776,6 +925,8 @@ abstract class TenantClient {
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
     @Path('key') required String key,
+    @Query('company_id') String? companyId,
+    @Query('product_id') String? productId,
   });
   Future<TenantOutputBody$Response> _getTenantWithOptions({
     Map<String, Object?> extra = const {
@@ -959,6 +1110,25 @@ class _TenantClientWithOptions extends _TenantClient {
   }
 
   @override
+  Future<PricesOutputBody$Response> listPrices({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    String? date,
+  }) {
+    return options == null
+        ? super.listPrices(extra: extra, cancelToken: cancelToken, options: options, date: date)
+        : _listPricesWithOptions(extra: extra, cancelToken: cancelToken, options: options, date: date);
+  }
+
+  @override
   Future<ListOutputLabelBodyBody$Response> listProductGroups({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -1075,6 +1245,45 @@ class _TenantClientWithOptions extends _TenantClient {
   }
 
   @override
+  Future<RateHistoryOutputBody$Response> listProductRates({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+  }) {
+    return options == null
+        ? super.listProductRates(extra: extra, cancelToken: cancelToken, options: options, id: id)
+        : _listProductRatesWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id);
+  }
+
+  @override
+  Future<void> setProductRate({
+    Map<String, Object?> extra = const {
+      "openapi.security": [
+        {"bearer": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearer": {"type": "http", "scheme": "bearer", "bearerFormat": "JWT"},
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required String id,
+    required NewRate$Request body,
+  }) {
+    return options == null
+        ? super.setProductRate(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body)
+        : _setProductRateWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body);
+  }
+
+  @override
   Future<SettingsOutputBody$Response> listSettings({
     Map<String, Object?> extra = const {
       "openapi.security": [
@@ -1126,10 +1335,26 @@ class _TenantClientWithOptions extends _TenantClient {
     CancelToken? cancelToken,
     Options? options,
     required String key,
+    String? companyId,
+    String? productId,
   }) {
     return options == null
-        ? super.listSettingChanges(extra: extra, cancelToken: cancelToken, options: options, key: key)
-        : _listSettingChangesWithOptions(extra: extra, cancelToken: cancelToken, options: options, key: key);
+        ? super.listSettingChanges(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            key: key,
+            companyId: companyId,
+            productId: productId,
+          )
+        : _listSettingChangesWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            key: key,
+            companyId: companyId,
+            productId: productId,
+          );
   }
 
   @override

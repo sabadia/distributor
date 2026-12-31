@@ -103,7 +103,7 @@ func TestTodayIsTheTenantsDay(t *testing.T) {
 	store := &memory{}
 	s := NewService(store, func() time.Time { return time.Date(2027, 1, 1, 20, 0, 0, 0, time.UTC) })
 	set := func(from time.Time) error {
-		return s.Set(t.Context(), uuid.Nil, uuid.Nil, "invoice.paper", "a5", from)
+		return s.Set(t.Context(), uuid.Nil, uuid.Nil, "invoice.paper", "a5", from, Scope{Level: Tenant})
 	}
 	if err := set(date(1)); !errors.Is(err, ErrPastDate) {
 		t.Fatalf("yesterday in Dhaka: %v", err)
