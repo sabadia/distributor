@@ -16,5 +16,15 @@
   "accentViolet": "Violet",
   "accentSystemUnavailable": "Not available on this device",
   "language": "Language",
-  "languageSystem": "Device default"
+  "languageSystem": "Device default",
+  "signIn": "Sign in",
+  "signOut": "Sign out",
+  "phone": "Phone number",
+  "password": "Password",
+  "fieldRequired": "Required",
+  "wrongCredentials": "Wrong phone number or password.",
+  "tooManyAttempts": "Too many attempts. Try again later.",
+  "offline": "Cannot reach the server. Check your connection.",
+  "unexpectedError": "Something went wrong.",
+  "retry": "Try again"
 }

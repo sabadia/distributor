@@ -16,5 +16,15 @@
   "accentViolet": "বেগুনি",
   "accentSystemUnavailable": "এই ডিভাইসে পাওয়া যায় না",
   "language": "ভাষা",
-  "languageSystem": "ডিভাইস অনুযায়ী"
+  "languageSystem": "ডিভাইস অনুযায়ী",
+  "signIn": "সাইন ইন",
+  "signOut": "সাইন আউট",
+  "phone": "ফোন নম্বর",
+  "password": "পাসওয়ার্ড",
+  "fieldRequired": "আবশ্যক",
+  "wrongCredentials": "ফোন নম্বর বা পাসওয়ার্ড ভুল।",
+  "tooManyAttempts": "অনেকবার চেষ্টা হয়েছে। পরে আবার চেষ্টা করুন।",
+  "offline": "সার্ভারে সংযোগ হচ্ছে না। আপনার ইন্টারনেট দেখুন।",
+  "unexpectedError": "কিছু একটা সমস্যা হয়েছে।",
+  "retry": "আবার চেষ্টা করুন"
 }

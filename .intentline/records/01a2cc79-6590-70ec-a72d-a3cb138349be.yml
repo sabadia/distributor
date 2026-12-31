@@ -1,0 +1,31 @@
+schema_version: 1
+id: 01a2cc79-6590-70ec-a72d-a3cb138349be
+status: draft
+created_at: '2026-12-31T14:20:37Z'
+updated_at: '2026-12-31T14:20:37Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Sign in from the app through a client generated from the API contract, renewing tokens without signing out on network failure
+constraints: []
+rejected:
+- option: hand-written API client
+  reason: ''
+assumptions: []
+falsifier: a dropped connection signs someone out, or two concurrent requests spend the same refresh token
+evidence: []
+links:
+- path: app/lib/auth/session_client.dart
+  start_line: null
+  end_line: null
+- path: api/internal/httpapi/cors.go
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

@@ -1,0 +1,8 @@
+# Regenerate with tool/generate_api.sh
+swagger_parser:
+  schema_path: ../api/openapi.json
+  output_directory: lib/api/generated
+  generation:
+    http_client: retrofit
+    serializer: json_serializable
+    page_width: 120

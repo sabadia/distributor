@@ -1,6 +1,6 @@
 // Command server runs the API.
 //
-//	server                     serve (APP_DATABASE_URL, APP_TOKEN_SECRET)
+//	server                     serve (APP_DATABASE_URL, APP_TOKEN_SECRET, APP_CORS_ORIGINS)
 //	server openapi             print the contract
 //	server migrate             update the schema (APP_MIGRATE_DATABASE_URL)
 //	server create-tenant NAME OWNER PHONE
@@ -62,7 +62,7 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdin i
 	handler, _ := httpapi.New(log, svc)
 	srv := &http.Server{
 		Addr:              cfg.Addr,
-		Handler:           handler,
+		Handler:           httpapi.CORS(cfg.CORSOrigins, handler),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      60 * time.Second,

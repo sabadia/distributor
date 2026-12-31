@@ -1,4 +1,5 @@
 import 'package:distributor/app.dart';
+import 'package:distributor/auth/auth_controller.dart';
 import 'package:distributor/settings/settings.dart';
 import 'package:distributor/theme/theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -6,7 +7,15 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<SharedPreferences> pumpApp(WidgetTester tester, {Map<String, Object> saved = const {}, Size? size}) async {
+import 'support/fake_server.dart';
+
+Future<SharedPreferences> pumpApp(
+  WidgetTester tester, {
+  Map<String, Object> saved = const {},
+  Size? size,
+  FakeServer? server,
+  MemoryTokenStore? tokens,
+}) async {
   if (size != null) {
     tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1;
@@ -18,7 +27,12 @@ Future<SharedPreferences> pumpApp(WidgetTester tester, {Map<String, Object> save
     ProviderScope(
       // A fresh key: a second pump is a restart, not an update.
       key: UniqueKey(),
-      overrides: [preferencesProvider.overrideWithValue(preferences)],
+      // Signed in unless a test says otherwise.
+      overrides: [
+        preferencesProvider.overrideWithValue(preferences),
+        dioProvider.overrideWithValue((server ?? FakeServer()).dio()),
+        tokenStoreProvider.overrideWithValue(tokens ?? MemoryTokenStore('refresh-0')),
+      ],
       child: const DistributorApp(),
     ),
   );
@@ -83,4 +97,40 @@ void main() {
       });
     }
   }
+
+  Future<void> signIn(WidgetTester tester, String password) async {
+    await tester.enterText(find.byType(TextFormField).first, '01700000001');
+    await tester.enterText(find.byType(TextFormField).last, password);
+    await tester.tap(find.text('Sign in'));
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('signing in shows the tenants, signing out forgets the token', (tester) async {
+    final tokens = MemoryTokenStore();
+    await pumpApp(tester, tokens: tokens);
+    await signIn(tester, 'wrong password');
+    expect(find.text('Wrong phone number or password.'), findsOneWidget);
+
+    await signIn(tester, FakeServer.password);
+    expect(find.text('Alpha'), findsOneWidget);
+    expect(tokens.token, isNotNull);
+
+    await tester.tap(find.byIcon(Icons.logout));
+    await tester.pumpAndSettle();
+    expect(find.text('Sign in'), findsOneWidget);
+    expect(tokens.token, isNull);
+  });
+
+  testWidgets('an unreachable server keeps the session and offers a retry', (tester) async {
+    final server = FakeServer()..offline = true;
+    final tokens = MemoryTokenStore('refresh-0');
+    await pumpApp(tester, server: server, tokens: tokens);
+    expect(find.text('Try again'), findsOneWidget);
+    expect(tokens.token, 'refresh-0');
+
+    server.offline = false;
+    await tester.tap(find.text('Try again'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alpha'), findsOneWidget);
+  });
 }
