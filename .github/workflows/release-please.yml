@@ -1,0 +1,20 @@
+name: release-please
+
+# Off until the repository allows Actions to open pull requests
+# (Settings > Actions > General) and the variable RELEASE_PLEASE is "true".
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+jobs:
+  release-please:
+    if: vars.RELEASE_PLEASE == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: googleapis/release-please-action@v5
