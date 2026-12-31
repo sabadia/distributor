@@ -8,8 +8,10 @@ import (
 
 // Config is the process configuration.
 type Config struct {
-	Addr     string
-	LogLevel slog.Level
+	Addr        string
+	DatabaseURL string
+	TokenSecret string
+	LogLevel    slog.Level
 }
 
 // Load builds a Config from getenv, applying defaults for unset values.
@@ -23,5 +25,7 @@ func Load(getenv func(string) string) (Config, error) {
 			return Config{}, fmt.Errorf("APP_LOG_LEVEL: %w", err)
 		}
 	}
+	cfg.DatabaseURL = getenv("APP_DATABASE_URL")
+	cfg.TokenSecret = getenv("APP_TOKEN_SECRET")
 	return cfg, nil
 }

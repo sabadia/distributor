@@ -1,8 +1,14 @@
-// Command server runs the API. `server openapi` prints its contract and
-// `server migrate` updates the database schema.
+// Command server runs the API.
+//
+//	server                     serve (APP_DATABASE_URL, APP_TOKEN_SECRET)
+//	server openapi             print the contract
+//	server migrate             update the schema (APP_MIGRATE_DATABASE_URL)
+//	server create-tenant NAME OWNER PHONE
+//	                           add a tenant; the owner's password is read from stdin
 package main
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"fmt"
@@ -11,9 +17,11 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"strings"
 	"syscall"
 	"time"
 
+	"github.com/sabadia/distributor/api/internal/auth"
 	"github.com/sabadia/distributor/api/internal/config"
 	"github.com/sabadia/distributor/api/internal/httpapi"
 	"github.com/sabadia/distributor/api/internal/postgres"
@@ -21,7 +29,7 @@ import (
 
 func main() {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-	err := run(ctx, os.Args[1:], os.Getenv, os.Stdout)
+	err := run(ctx, os.Args[1:], os.Getenv, os.Stdin, os.Stdout)
 	stop()
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "server:", err)
@@ -29,26 +37,9 @@ func main() {
 	}
 }
 
-func run(ctx context.Context, args []string, getenv func(string) string, stdout io.Writer) error {
+func run(ctx context.Context, args []string, getenv func(string) string, stdin io.Reader, stdout io.Writer) error {
 	if len(args) > 0 {
-		switch args[0] {
-		case "openapi":
-		case "migrate":
-			url := getenv("APP_MIGRATE_DATABASE_URL")
-			if url == "" {
-				return errors.New("APP_MIGRATE_DATABASE_URL is not set")
-			}
-			return postgres.Migrate(ctx, url)
-		default:
-			return fmt.Errorf("unknown command %q", args[0])
-		}
-		_, api := httpapi.New(slog.New(slog.DiscardHandler))
-		spec, err := httpapi.Spec(api)
-		if err != nil {
-			return err
-		}
-		_, err = stdout.Write(spec)
-		return err
+		return command(ctx, args, getenv, stdin, stdout)
 	}
 
 	cfg, err := config.Load(getenv)
@@ -56,7 +47,19 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdout 
 		return err
 	}
 	log := slog.New(slog.NewJSONHandler(stdout, &slog.HandlerOptions{Level: cfg.LogLevel}))
-	handler, _ := httpapi.New(log)
+	if cfg.DatabaseURL == "" {
+		return errors.New("APP_DATABASE_URL is not set")
+	}
+	pool, err := postgres.Open(ctx, cfg.DatabaseURL)
+	if err != nil {
+		return err
+	}
+	defer pool.Close()
+	svc, err := auth.NewService(postgres.NewAuthStore(pool), auth.DefaultOptions([]byte(cfg.TokenSecret)))
+	if err != nil {
+		return fmt.Errorf("APP_TOKEN_SECRET: %w", err)
+	}
+	handler, _ := httpapi.New(log, svc)
 	srv := &http.Server{
 		Addr:              cfg.Addr,
 		Handler:           handler,
@@ -81,4 +84,41 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdout 
 		return fmt.Errorf("shutdown: %w", err)
 	}
 	return nil
+}
+
+func command(ctx context.Context, args []string, getenv func(string) string, stdin io.Reader, stdout io.Writer) error {
+	if args[0] == "openapi" {
+		_, api := httpapi.New(slog.New(slog.DiscardHandler), nil)
+		spec, err := httpapi.Spec(api)
+		if err != nil {
+			return err
+		}
+		_, err = stdout.Write(spec)
+		return err
+	}
+
+	url := getenv("APP_MIGRATE_DATABASE_URL")
+	if url == "" {
+		return errors.New("APP_MIGRATE_DATABASE_URL is not set")
+	}
+	switch {
+	case args[0] == "migrate" && len(args) == 1:
+		return postgres.Migrate(ctx, url)
+	case args[0] == "create-tenant" && len(args) == 4:
+		// Read from stdin so the password never shows in the process list or shell history.
+		line, err := bufio.NewReader(stdin).ReadString('\n')
+		if err != nil && !errors.Is(err, io.EOF) {
+			return fmt.Errorf("read password: %w", err)
+		}
+		hash, err := auth.HashPassword(strings.TrimRight(line, "\r\n"))
+		if err != nil {
+			return err
+		}
+		return postgres.CreateTenant(ctx, url, postgres.NewTenant{
+			Name: args[1], OwnerName: args[2], PasswordHash: hash,
+			Phone: auth.NormalizePhone(args[3], auth.DefaultOptions(nil).CountryCode),
+		})
+	default:
+		return fmt.Errorf("unknown command or wrong arguments: %q", args[0])
+	}
 }

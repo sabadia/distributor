@@ -13,7 +13,7 @@ import (
 
 func TestHealth(t *testing.T) {
 	t.Parallel()
-	h, _ := New(slog.New(slog.DiscardHandler))
+	h, _ := New(slog.New(slog.DiscardHandler), nil)
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/health", nil))
 
@@ -29,7 +29,7 @@ func TestHealth(t *testing.T) {
 func TestAccessLogCarriesNoRequestContent(t *testing.T) {
 	t.Parallel()
 	var logs bytes.Buffer
-	h, _ := New(slog.New(slog.NewJSONHandler(&logs, nil)))
+	h, _ := New(slog.New(slog.NewJSONHandler(&logs, nil)), nil)
 	req := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/health?phone=SECRETQUERY", nil)
 	req.Header.Set("Authorization", "Bearer SECRETTOKEN")
 	h.ServeHTTP(httptest.NewRecorder(), req)
@@ -46,7 +46,7 @@ func TestAccessLogCarriesNoRequestContent(t *testing.T) {
 
 func TestOpenAPIFileIsCurrent(t *testing.T) {
 	t.Parallel()
-	_, api := New(slog.New(slog.DiscardHandler))
+	_, api := New(slog.New(slog.DiscardHandler), nil)
 	want, err := Spec(api)
 	if err != nil {
 		t.Fatal(err)
