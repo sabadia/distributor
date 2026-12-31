@@ -12,17 +12,19 @@ import (
 	"github.com/sabadia/distributor/api/internal/catalog"
 )
 
-type companyFields struct {
+// CompanyFields is exported so the schema includes it where embedded.
+type CompanyFields struct {
 	Name   string `json:"name" minLength:"1" maxLength:"100"`
 	Active bool   `json:"active"`
 }
 
 type companyBody struct {
 	ID uuid.UUID `json:"id"`
-	companyFields
+	CompanyFields
 }
 
-type labelFields struct {
+// LabelFields is exported so the schema includes it where embedded.
+type LabelFields struct {
 	CompanyID uuid.UUID `json:"company_id"`
 	Name      string    `json:"name" minLength:"1" maxLength:"100"`
 	Active    bool      `json:"active"`
@@ -30,10 +32,11 @@ type labelFields struct {
 
 type labelBody struct {
 	ID uuid.UUID `json:"id"`
-	labelFields
+	LabelFields
 }
 
-type productFields struct {
+// ProductFields is exported so the schema includes it where embedded.
+type ProductFields struct {
 	CompanyID   uuid.UUID `json:"company_id" doc:"Cannot change once saved"`
 	BrandID     string    `json:"brand_id,omitempty" format:"uuid"`
 	GroupID     string    `json:"group_id,omitempty" format:"uuid"`
@@ -48,7 +51,7 @@ type productFields struct {
 
 type productBody struct {
 	ID uuid.UUID `json:"id"`
-	productFields
+	ProductFields
 }
 
 type listOutput[T any] struct {
@@ -161,15 +164,15 @@ func idText(id uuid.UUID) string {
 }
 
 func registerCatalog(g guard, svc *catalog.Service) {
-	register(g, resource[companyBody, companyFields]{
+	register(g, resource[companyBody, CompanyFields]{
 		one: "company", many: "companies", path: "/companies",
 		list: func(ctx context.Context, tenantID uuid.UUID) ([]companyBody, error) {
 			items, err := svc.Companies(ctx, tenantID)
 			return convert(items, err, func(c catalog.Company) companyBody {
-				return companyBody{ID: c.ID, companyFields: companyFields{Name: c.Name, Active: c.Active}}
+				return companyBody{ID: c.ID, CompanyFields: CompanyFields{Name: c.Name, Active: c.Active}}
 			})
 		},
-		save: func(ctx context.Context, tenantID, id uuid.UUID, f companyFields) (uuid.UUID, error) {
+		save: func(ctx context.Context, tenantID, id uuid.UUID, f CompanyFields) (uuid.UUID, error) {
 			return svc.SaveCompany(ctx, tenantID, catalog.Company{ID: id, Name: f.Name, Active: f.Active})
 		},
 	})
@@ -181,33 +184,33 @@ func registerCatalog(g guard, svc *catalog.Service) {
 		{catalog.Brand, "brand", "brands", "/brands"},
 		{catalog.ProductGroup, "product-group", "product-groups", "/product-groups"},
 	} {
-		register(g, resource[labelBody, labelFields]{
+		register(g, resource[labelBody, LabelFields]{
 			one: l.one, many: l.many, path: l.path,
 			list: func(ctx context.Context, tenantID uuid.UUID) ([]labelBody, error) {
 				items, err := svc.Labels(ctx, tenantID, l.kind)
 				return convert(items, err, func(v catalog.Label) labelBody {
-					return labelBody{ID: v.ID, labelFields: labelFields{CompanyID: v.CompanyID, Name: v.Name, Active: v.Active}}
+					return labelBody{ID: v.ID, LabelFields: LabelFields{CompanyID: v.CompanyID, Name: v.Name, Active: v.Active}}
 				})
 			},
-			save: func(ctx context.Context, tenantID, id uuid.UUID, f labelFields) (uuid.UUID, error) {
+			save: func(ctx context.Context, tenantID, id uuid.UUID, f LabelFields) (uuid.UUID, error) {
 				return svc.SaveLabel(ctx, tenantID, l.kind, catalog.Label{ID: id, CompanyID: f.CompanyID, Name: f.Name, Active: f.Active})
 			},
 		})
 	}
 
-	register(g, resource[productBody, productFields]{
+	register(g, resource[productBody, ProductFields]{
 		one: "product", many: "products", path: "/products",
 		list: func(ctx context.Context, tenantID uuid.UUID) ([]productBody, error) {
 			items, err := svc.Products(ctx, tenantID)
 			return convert(items, err, func(p catalog.Product) productBody {
-				return productBody{ID: p.ID, productFields: productFields{
+				return productBody{ID: p.ID, ProductFields: ProductFields{
 					CompanyID: p.CompanyID, BrandID: idText(p.BrandID), GroupID: idText(p.GroupID), Code: p.Code,
 					Name: p.Name, NameBn: p.NameBn, PackName: p.PackName, PackSize: p.PackSize,
 					WeightGrams: p.WeightGrams, Active: p.Active,
 				}}
 			})
 		},
-		save: func(ctx context.Context, tenantID, id uuid.UUID, f productFields) (uuid.UUID, error) {
+		save: func(ctx context.Context, tenantID, id uuid.UUID, f ProductFields) (uuid.UUID, error) {
 			return svc.SaveProduct(ctx, tenantID, catalog.Product{
 				ID: id, CompanyID: f.CompanyID, BrandID: optionalID(f.BrandID), GroupID: optionalID(f.GroupID),
 				Code: f.Code, Name: f.Name, NameBn: f.NameBn, PackName: f.PackName, PackSize: f.PackSize,
