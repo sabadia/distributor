@@ -2,7 +2,7 @@
 
 import 'package:dio/dio.dart' as transport;
 
-import 'exports.dart' as clients show AuthClient, SystemClient;
+import 'exports.dart' as clients show AuthClient, SystemClient, TenantClient;
 
 export 'exports.dart';
 
@@ -21,4 +21,5 @@ final class Api {
 
   late final clients.AuthClient auth = clients.AuthClient(_client);
   late final clients.SystemClient system = clients.SystemClient(_client);
+  late final clients.TenantClient tenant = clients.TenantClient(_client);
 }

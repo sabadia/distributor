@@ -59,7 +59,8 @@ func run(ctx context.Context, args []string, getenv func(string) string, stdin i
 	if err != nil {
 		return fmt.Errorf("APP_TOKEN_SECRET: %w", err)
 	}
-	handler, _ := httpapi.New(log, svc, httpapi.TrustProxy(cfg.TrustProxy))
+	handler, _ := httpapi.New(log, svc, httpapi.TrustProxy(cfg.TrustProxy),
+		httpapi.WithAccess(postgres.NewAccessStore(pool)))
 	srv := &http.Server{
 		Addr:              cfg.Addr,
 		Handler:           httpapi.CORS(cfg.CORSOrigins, handler),

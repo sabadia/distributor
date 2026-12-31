@@ -12,13 +12,17 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
+	"github.com/sabadia/distributor/api/internal/access"
 	"github.com/sabadia/distributor/api/internal/auth"
 )
 
 // Version is the API contract version.
 const Version = "0.1.0"
 
-type settings struct{ trustProxy bool }
+type settings struct {
+	trustProxy bool
+	access     access.Store
+}
 
 // Option changes how the handler behaves.
 type Option func(*settings)
@@ -26,6 +30,9 @@ type Option func(*settings)
 // TrustProxy takes the caller's address from X-Forwarded-For. Use it only when
 // every request arrives through a reverse proxy that appends that header.
 func TrustProxy(trust bool) Option { return func(s *settings) { s.trustProxy = trust } }
+
+// WithAccess sets where tenant roles are read from.
+func WithAccess(store access.Store) Option { return func(s *settings) { s.access = store } }
 
 // New returns the HTTP handler and the API it serves.
 // svc may be nil when only the contract is needed.
@@ -43,6 +50,7 @@ func New(log *slog.Logger, svc *auth.Service, opts ...Option) (http.Handler, hum
 	api := humachi.New(router, config)
 	registerHealth(api)
 	registerAuth(api, svc, log)
+	registerTenant(guard{api: api, auth: svc, store: set.access, log: log})
 	return router, api
 }
 
