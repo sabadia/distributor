@@ -6,12 +6,76 @@ part 'product_body.g.dart';
 
 @JsonSerializable(explicitToJson: true, includeIfNull: true, disallowUnrecognizedKeys: true)
 class ProductBody {
-  const ProductBody({required this.id});
+  const ProductBody({
+    required this.active,
+    this.brandId,
+    this.code,
+
+    /// Cannot change once saved
+    required this.companyId,
+    this.groupId,
+    required this.id,
+    required this.name,
+    this.nameBn,
+
+    /// Such as carton or bag
+    required this.packName,
+
+    /// Pieces in a pack
+    required this.packSize,
+
+    /// Per piece
+    this.weightGrams,
+  });
 
   factory ProductBody.fromJson(Map<String, Object?> json) => _$ProductBodyFromJson(json);
 
   @JsonKey(required: true, disallowNullValue: true)
+  final bool active;
+
+  @JsonKey(name: "brand_id", disallowNullValue: true, includeIfNull: false)
+  final String? brandId;
+
+  @JsonKey(disallowNullValue: true, includeIfNull: false)
+  final String? code;
+
+  /// Cannot change once saved
+  @JsonKey(name: "company_id", required: true, disallowNullValue: true)
+  final String companyId;
+
+  @JsonKey(name: "group_id", disallowNullValue: true, includeIfNull: false)
+  final String? groupId;
+
+  @JsonKey(required: true, disallowNullValue: true)
   final String id;
+
+  @JsonKey(required: true, disallowNullValue: true)
+  final String name;
+
+  @JsonKey(name: "name_bn", disallowNullValue: true, includeIfNull: false)
+  final String? nameBn;
+
+  /// Such as carton or bag
+  @JsonKey(name: "pack_name", required: true, disallowNullValue: true)
+  final String packName;
+
+  /// Pieces in a pack
+  @JsonKey(
+    name: "pack_size",
+    required: true,
+    disallowNullValue: true,
+    fromJson: ProductBody._read_packSize,
+    toJson: ProductBody._write_packSize,
+  )
+  final int packSize;
+
+  /// Per piece
+  @JsonKey(name: "weight_grams", disallowNullValue: true, includeIfNull: false)
+  final String? weightGrams;
+
+  static int _read_packSize(Object? value) => value as int;
+
+  static Object? _write_packSize(int value) => value;
 
   Map<String, Object?> toJson() => _$ProductBodyToJson(this);
 }

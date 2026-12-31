@@ -125,12 +125,22 @@
       "CompanyBody": {
         "additionalProperties": false,
         "properties": {
+          "active": {
+            "type": "boolean"
+          },
           "id": {
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
             "type": "string"
           }
         },
         "required": [
-          "id"
+          "id",
+          "name",
+          "active"
         ],
         "type": "object"
       },
@@ -364,12 +374,26 @@
       "LabelBody": {
         "additionalProperties": false,
         "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "company_id": {
+            "type": "string"
+          },
           "id": {
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
             "type": "string"
           }
         },
         "required": [
-          "id"
+          "id",
+          "company_id",
+          "name",
+          "active"
         ],
         "type": "object"
       },
@@ -848,12 +872,63 @@
       "ProductBody": {
         "additionalProperties": false,
         "properties": {
+          "active": {
+            "type": "boolean"
+          },
+          "brand_id": {
+            "format": "uuid",
+            "type": "string"
+          },
+          "code": {
+            "maxLength": 40,
+            "type": "string"
+          },
+          "company_id": {
+            "description": "Cannot change once saved",
+            "type": "string"
+          },
+          "group_id": {
+            "format": "uuid",
+            "type": "string"
+          },
           "id": {
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 150,
+            "minLength": 1,
+            "type": "string"
+          },
+          "name_bn": {
+            "maxLength": 150,
+            "type": "string"
+          },
+          "pack_name": {
+            "description": "Such as carton or bag",
+            "maxLength": 20,
+            "minLength": 1,
+            "type": "string"
+          },
+          "pack_size": {
+            "description": "Pieces in a pack",
+            "format": "int64",
+            "maximum": 100000,
+            "minimum": 1,
+            "type": "integer"
+          },
+          "weight_grams": {
+            "description": "Per piece",
+            "maxLength": 13,
             "type": "string"
           }
         },
         "required": [
-          "id"
+          "id",
+          "company_id",
+          "name",
+          "pack_name",
+          "pack_size",
+          "active"
         ],
         "type": "object"
       },

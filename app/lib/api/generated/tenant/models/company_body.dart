@@ -6,12 +6,18 @@ part 'company_body.g.dart';
 
 @JsonSerializable(explicitToJson: true, includeIfNull: true, disallowUnrecognizedKeys: true)
 class CompanyBody {
-  const CompanyBody({required this.id});
+  const CompanyBody({required this.active, required this.id, required this.name});
 
   factory CompanyBody.fromJson(Map<String, Object?> json) => _$CompanyBodyFromJson(json);
 
   @JsonKey(required: true, disallowNullValue: true)
+  final bool active;
+
+  @JsonKey(required: true, disallowNullValue: true)
   final String id;
+
+  @JsonKey(required: true, disallowNullValue: true)
+  final String name;
 
   Map<String, Object?> toJson() => _$CompanyBodyToJson(this);
 }

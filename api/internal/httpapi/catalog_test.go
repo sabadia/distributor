@@ -1,8 +1,13 @@
 package httpapi_test
 
 import (
+	"log/slog"
 	"net/http"
 	"testing"
+
+	"github.com/danielgtaylor/huma/v2"
+
+	"github.com/sabadia/distributor/api/internal/httpapi"
 )
 
 func (s server) send(tenantID, token, method, path string, body map[string]any) response {
@@ -16,9 +21,34 @@ func (s server) create(tenantID, token, path string, body map[string]any) string
 	return want(s.t, s.send(tenantID, token, http.MethodPost, path, body), http.StatusCreated).body["id"].(string)
 }
 
+// items lists a collection and checks that the contract describes every field sent.
 func (s server) items(tenantID, token, path string) []any {
 	s.t.Helper()
-	return want(s.t, s.in(tenantID, path, token), http.StatusOK).body["items"].([]any)
+	items := want(s.t, s.in(tenantID, path, token), http.StatusOK).body["items"].([]any)
+	described := s.itemProperties(path)
+	for _, item := range items {
+		for field := range item.(map[string]any) {
+			if _, ok := described[field]; !ok {
+				s.t.Errorf("%s: the contract does not describe %q", path, field)
+			}
+		}
+	}
+	return items
+}
+
+func (s server) itemProperties(path string) map[string]*huma.Schema {
+	s.t.Helper()
+	_, api := httpapi.New(slog.New(slog.DiscardHandler), nil)
+	doc := api.OpenAPI()
+	schemas := doc.Components.Schemas
+	follow := func(schema *huma.Schema) *huma.Schema {
+		if schema.Ref != "" {
+			return schemas.SchemaFromRef(schema.Ref)
+		}
+		return schema
+	}
+	body := follow(doc.Paths[path].Get.Responses["200"].Content["application/json"].Schema)
+	return follow(body.Properties["items"].Items).Properties
 }
 
 func TestCatalog(t *testing.T) {
