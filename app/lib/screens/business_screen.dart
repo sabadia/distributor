@@ -6,6 +6,7 @@ import '../api/generated/api.dart';
 import '../l10n/app_localizations.dart';
 import '../tenant/tenant.dart';
 import '../widgets.dart';
+import 'rule_screen.dart';
 import 'setting_labels.dart';
 
 final businessSettingsProvider = FutureProvider.autoDispose<List<SettingBody>>((ref) async {
@@ -40,7 +41,7 @@ class BusinessScreen extends ConsumerWidget {
     }
 
     Future<void> edit(SettingBody setting) async {
-      final value = await showDialog<String>(context: context, builder: (_) => _EditSetting(setting));
+      final value = await showDialog<String>(context: context, builder: (_) => EditSetting(setting));
       if (value != null) await save(setting, value);
     }
 
@@ -55,8 +56,15 @@ class BusinessScreen extends ConsumerWidget {
             itemBuilder: (context, index) {
               final setting = settings[index];
               final title = Text(settingLabel(l10n, setting.key));
+              final history = IconButton(
+                icon: const Icon(Icons.history),
+                tooltip: l10n.exceptionsAndHistory,
+                onPressed: () =>
+                    Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => RuleScreen(setting))),
+              );
               if (setting.kind == SettingBodyKind.bool2) {
                 return SwitchListTile(
+                  secondary: history,
                   title: title,
                   subtitle: setting.changed ? null : Text(l10n.standardValue),
                   value: setting.value == 'true',
@@ -64,6 +72,7 @@ class BusinessScreen extends ConsumerWidget {
                 );
               }
               return ListTile(
+                leading: history,
                 title: title,
                 subtitle: Text([valueLabel(l10n, setting.value), if (!setting.changed) l10n.standardValue].join(' · ')),
                 trailing: canWrite ? const Icon(Icons.edit_outlined) : null,
@@ -78,16 +87,16 @@ class BusinessScreen extends ConsumerWidget {
 }
 
 /// Returns the new value; an empty string restores the standard one.
-class _EditSetting extends StatefulWidget {
-  const _EditSetting(this.setting);
+class EditSetting extends StatefulWidget {
+  const EditSetting(this.setting, {super.key});
 
   final SettingBody setting;
 
   @override
-  State<_EditSetting> createState() => _EditSettingState();
+  State<EditSetting> createState() => _EditState();
 }
 
-class _EditSettingState extends State<_EditSetting> {
+class _EditState extends State<EditSetting> {
   late String _value = widget.setting.value;
 
   @override

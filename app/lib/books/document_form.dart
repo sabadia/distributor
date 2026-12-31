@@ -23,6 +23,10 @@ enum Input {
   text,
   bucket,
   source,
+  funder,
+
+  /// A date that may be in the future.
+  day,
 }
 
 class Part {
@@ -36,11 +40,21 @@ class Part {
 
 /// A document to be posted: its header, its repeating lines if any, and how to send it.
 class DocumentForm extends ConsumerStatefulWidget {
-  const DocumentForm({required this.title, required this.parts, required this.send, this.lines = const [], super.key});
+  const DocumentForm({
+    required this.title,
+    required this.parts,
+    required this.send,
+    this.lines = const [],
+    this.dateKey = 'date',
+    super.key,
+  });
 
   final String title;
   final List<Part> parts;
   final List<Part> lines;
+
+  /// The field the date at the top is sent as.
+  final String dateKey;
   final Future<void> Function(Api api, String tenant, Map<String, Object?> body) send;
 
   @override
@@ -61,7 +75,7 @@ class _DocumentFormState extends ConsumerState<DocumentForm> {
     try {
       await widget.send(ref.read(apiProvider), ref.read(tenantIdProvider)!, {
         ..._head,
-        'date': ?_date,
+        widget.dateKey: ?_date,
         if (widget.lines.isNotEmpty) 'lines': _rows,
       });
       refreshBooks(ref);
@@ -104,6 +118,29 @@ class _DocumentFormState extends ConsumerState<DocumentForm> {
         return choice({'saleable': l10n.saleable, 'damaged': l10n.damaged});
       case Input.source:
         return choice({'cash': l10n.cash, 'bank': l10n.bank});
+      case Input.funder:
+        return choice({'company': l10n.company, 'distributor': l10n.us});
+      case Input.day:
+        return FormField<String>(
+          key: key,
+          validator: (_) => part.required && into[part.key] == null ? l10n.fieldRequired : null,
+          builder: (field) => ListTile(
+            contentPadding: EdgeInsets.zero,
+            title: Text(part.label),
+            subtitle: Text(into[part.key] as String? ?? field.errorText ?? ''),
+            trailing: const Icon(Icons.event_outlined),
+            onTap: () async {
+              final now = DateTime.now();
+              final picked = await showDatePicker(
+                context: context,
+                initialDate: now,
+                firstDate: now,
+                lastDate: DateTime(now.year + 2),
+              );
+              if (picked != null) setState(() => into[part.key] = picked.toIso8601String().substring(0, 10));
+            },
+          ),
+        );
       case Input.money || Input.count || Input.change || Input.text:
         final whole = part.input == Input.count || part.input == Input.change;
         return TextFormField(

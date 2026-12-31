@@ -22,6 +22,7 @@ type settingBody struct {
 	Default string   `json:"default"`
 	Options []string `json:"options" nullable:"false" doc:"Values a choice accepts"`
 	Changed bool     `json:"changed" doc:"False while the platform default applies"`
+	Levels  []string `json:"levels" nullable:"false" doc:"Where it can be set: tenant, company, product, route, staff"`
 }
 
 type settingsOutput struct {
@@ -142,7 +143,7 @@ func registerSettings(g guard, svc *settings.Service, masters *catalog.Service) 
 			for i, c := range all {
 				out.Body.Settings[i] = settingBody{
 					Key: c.Key, Kind: string(c.Kind), Value: c.Value, Default: c.Default,
-					Options: append([]string{}, c.Options...), Changed: c.Source != "",
+					Options: append([]string{}, c.Options...), Changed: c.Source != "", Levels: levelNames(c.Levels),
 				}
 			}
 			return out, nil
@@ -187,4 +188,12 @@ func registerSettings(g guard, svc *settings.Service, masters *catalog.Service) 
 			}
 			return out, nil
 		})
+}
+
+func levelNames(levels []settings.Level) []string {
+	out := make([]string, len(levels))
+	for i, l := range levels {
+		out[i] = string(l)
+	}
+	return out
 }

@@ -181,5 +181,22 @@
   "leftOver": "বাকি ৳{amount}",
   "overBy": "৳{amount} বেশি",
   "kilograms": "{kg} কেজি",
-  "packCostAndStock": "প্রতি {pack} ৳{cost} · স্টকে {count}"
+  "packCostAndStock": "প্রতি {pack} ৳{cost} · স্টকে {count}",
+  "exceptionsAndHistory": "ব্যতিক্রম ও ইতিহাস",
+  "appliesTo": "যার জন্য",
+  "wholeBusiness": "পুরো ব্যবসা",
+  "staffMember": "কর্মী",
+  "startingOn": "কার্যকর হবে",
+  "changeRule": "পরিবর্তন করুন",
+  "neverChanged": "এখানে কখনো পরিবর্তন হয়নি।",
+  "offers": "অফার",
+  "newOffer": "নতুন অফার",
+  "fromPieces": "কত পিস থেকে",
+  "offerPrice": "প্রতি পিস দাম",
+  "paidBy": "খরচ বহন করবে",
+  "us": "আমরা",
+  "lastDay": "শেষ দিন",
+  "stopOffer": "বন্ধ করুন",
+  "priceFrom": "{count} পিস থেকে প্রতি পিস ৳{price}",
+  "cashOffEvery": "প্রতি {count} পিসে ৳{amount} ছাড়"
 }

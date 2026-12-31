@@ -1879,6 +1879,13 @@
             ],
             "type": "string"
           },
+          "levels": {
+            "description": "Where it can be set: tenant, company, product, route, staff",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
           "options": {
             "description": "Values a choice accepts",
             "items": {
@@ -1896,7 +1903,8 @@
           "value",
           "default",
           "options",
-          "changed"
+          "changed",
+          "levels"
         ],
         "type": "object"
       },

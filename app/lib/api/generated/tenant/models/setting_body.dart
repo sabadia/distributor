@@ -17,6 +17,9 @@ class SettingBody {
     /// How to read the value
     required this.kind,
 
+    /// Where it can be set: tenant, company, product, route, staff
+    required this.levels,
+
     /// Values a choice accepts
     required this.options,
     required this.value,
@@ -37,6 +40,10 @@ class SettingBody {
   /// How to read the value
   @JsonKey(required: true, disallowNullValue: true, fromJson: SettingBody._read_kind, toJson: SettingBody._write_kind)
   final SettingBodyKind kind;
+
+  /// Where it can be set: tenant, company, product, route, staff
+  @JsonKey(required: true, disallowNullValue: true)
+  final List<String> levels;
 
   /// Values a choice accepts
   @JsonKey(required: true, disallowNullValue: true)

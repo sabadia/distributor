@@ -265,5 +265,42 @@
         "type": "int"
       }
     }
+  },
+  "exceptionsAndHistory": "Exceptions and history",
+  "appliesTo": "Applies to",
+  "wholeBusiness": "Whole business",
+  "staffMember": "Staff member",
+  "startingOn": "Starting on",
+  "changeRule": "Change",
+  "neverChanged": "Never changed here.",
+  "offers": "Offers",
+  "newOffer": "New offer",
+  "fromPieces": "From how many pieces",
+  "offerPrice": "Price per piece",
+  "paidBy": "Paid for by",
+  "us": "Us",
+  "lastDay": "Last day",
+  "stopOffer": "Stop",
+  "priceFrom": "৳{price} a piece from {count} pieces",
+  "@priceFrom": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cashOffEvery": "৳{amount} off every {count} pieces",
+  "@cashOffEvery": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
