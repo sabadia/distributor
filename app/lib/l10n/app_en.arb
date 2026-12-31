@@ -158,5 +158,64 @@
         "type": "String"
       }
     }
+  },
+  "books": "Stock & accounts",
+  "stock": "Stock",
+  "companyAccount": "Company account",
+  "documents": "Entries",
+  "newEntry": "New entry",
+  "newPurchase": "Purchase",
+  "newPayment": "Payment to company",
+  "newReturn": "Return to company",
+  "adjustStock": "Adjust stock",
+  "moveStock": "Move stock",
+  "reverse": "Reverse",
+  "reversed": "Reversed",
+  "godown": "Godown",
+  "invoiceNumber": "Invoice number",
+  "invoiceTotal": "Invoice total",
+  "piecesBilled": "Pieces billed",
+  "costPerPiece": "Cost per piece",
+  "piecesFree": "Free pieces",
+  "piecesDamaged": "Damaged on arrival",
+  "paidFrom": "Paid from",
+  "cash": "Cash",
+  "bank": "Bank",
+  "amount": "Amount",
+  "reference": "Reference",
+  "creditAmount": "Credit given",
+  "condition": "Condition",
+  "saleable": "Saleable",
+  "damaged": "Damaged",
+  "pieces": "Pieces",
+  "stockChange": "Change in pieces (minus for lost)",
+  "reason": "Reason",
+  "fromGodown": "From godown",
+  "fromCondition": "From condition",
+  "toGodown": "To godown",
+  "toCondition": "To condition",
+  "date": "Date",
+  "today": "Today",
+  "addLine": "Add product",
+  "removeLine": "Remove this product",
+  "owed": "Owed to company",
+  "paidAhead": "Paid ahead",
+  "kindPurchase": "Purchase",
+  "kindPayment": "Payment",
+  "kindReturn": "Return",
+  "kindReversal": "Reversal",
+  "packsAndPieces": "{packs} {pack} + {pieces}",
+  "@packsAndPieces": {
+    "placeholders": {
+      "packs": {
+        "type": "int"
+      },
+      "pack": {
+        "type": "String"
+      },
+      "pieces": {
+        "type": "int"
+      }
+    }
   }
 }
