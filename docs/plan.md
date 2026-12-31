@@ -144,7 +144,7 @@ Monochrome, classic, flat; dense keyboard-friendly tables on desktop (settlement
 
 ## 9. Subscription
 
-Trial, monthly, yearly (limits by users, companies, depots), lifetime + yearly maintenance. Pay → submit transaction ID and proof → you approve → period extends. Expiry: reminder → grace → read-only with export; data is never deleted or hidden. Same path for unpaid maintenance (put it in the contract). Gateway later behind the same interface. Plan prices are platform data.
+Trial, monthly, yearly (limits by users, companies, depots), lifetime + yearly maintenance. Pay → submit transaction ID and proof → you approve → period extends. Expiry: reminder → grace → read-only with export; data is never deleted or hidden. Same path for unpaid maintenance. Gateway later behind the same interface. Plan prices are platform data.
 
 ## 10. Migration
 
@@ -168,11 +168,11 @@ Start on the 1st of a month. Import products and price lists from a spreadsheet;
 
 ## 12. How we develop (`trunk-ship-workflow`, mandatory)
 
-**Setup:** `git init`, **private** GitHub repo (approving this plan approves it), GitHub Project, a milestone per phase, an epic with sub-issues per milestone, labels, `.ship-verify`, CI, release-please.
+**Setup:** `git init`, GitHub repo, **public until production is live, then private**, GitHub Project, a milestone per phase, an epic with sub-issues per milestone, labels, `.ship-verify`, CI, release-please.
 
 **Every change:** issue → one branch → one PR; worktrees when parallel; verify locally (Go: format, lint, vet, architecture lint, tests; Flutter: format, analyze, tests; regenerate OpenAPI client); intentline draft for non-trivial changes, never affirmed by me; Conventional Commit, `Refs #N`, session trailers; PR states what was and was not verified, one `Closes #N` per issue; self-review; squash-merge only on green CI, wait in the background while taking the next task; remove branch and worktree.
 
-**CI:** only the changed half runs, with one aggregate gate. Private-repo minutes cost money and macOS most, so Apple builds run at release.
+**CI:** only the changed half runs, with one aggregate gate. Apple builds run at release, which also keeps cost down once the repo is private.
 
 **Milestone end:** sub-issues closed, epic updated (verified / not), milestone closed, no stray branches or worktrees, main green.
 
