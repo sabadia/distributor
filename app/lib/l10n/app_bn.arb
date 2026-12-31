@@ -1,0 +1,20 @@
+{
+  "@@locale": "bn",
+  "appTitle": "ডিস্ট্রিবিউটর",
+  "homeEmpty": "এখানে এখনো কিছু নেই।",
+  "settings": "সেটিংস",
+  "theme": "থিম",
+  "themeSystem": "ডিভাইস অনুযায়ী",
+  "themeLight": "লাইট",
+  "themeDark": "ডার্ক",
+  "accent": "অ্যাকসেন্ট রং",
+  "accentMono": "সাদা-কালো",
+  "accentSystem": "ডিভাইসের রং",
+  "accentBlue": "নীল",
+  "accentGreen": "সবুজ",
+  "accentRed": "লাল",
+  "accentViolet": "বেগুনি",
+  "accentSystemUnavailable": "এই ডিভাইসে পাওয়া যায় না",
+  "language": "ভাষা",
+  "languageSystem": "ডিভাইস অনুযায়ী"
+}

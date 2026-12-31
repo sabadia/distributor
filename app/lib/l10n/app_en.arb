@@ -1,0 +1,20 @@
+{
+  "@@locale": "en",
+  "appTitle": "Distributor",
+  "homeEmpty": "Nothing here yet.",
+  "settings": "Settings",
+  "theme": "Theme",
+  "themeSystem": "Device default",
+  "themeLight": "Light",
+  "themeDark": "Dark",
+  "accent": "Accent colour",
+  "accentMono": "Black and white",
+  "accentSystem": "Device accent",
+  "accentBlue": "Blue",
+  "accentGreen": "Green",
+  "accentRed": "Red",
+  "accentViolet": "Violet",
+  "accentSystemUnavailable": "Not available on this device",
+  "language": "Language",
+  "languageSystem": "Device default"
+}
