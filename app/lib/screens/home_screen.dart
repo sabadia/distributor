@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../auth/auth_controller.dart';
 import '../l10n/app_localizations.dart';
+import '../tenant/tenant.dart';
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
@@ -12,6 +13,7 @@ class HomeScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = AppLocalizations.of(context);
     final user = ref.watch(authProvider).value;
+    final selected = ref.watch(tenantIdProvider);
     return Scaffold(
       appBar: AppBar(
         title: Text(l10n.appTitle),
@@ -36,9 +38,17 @@ class HomeScreen extends ConsumerWidget {
                 Text(user.name, style: Theme.of(context).textTheme.titleLarge),
                 const SizedBox(height: 8),
                 for (final membership in user.memberships)
-                  ListTile(title: Text(membership.tenantName), subtitle: Text(membership.roles.join(', '))),
-                const SizedBox(height: 24),
-                Center(child: Text(l10n.homeEmpty)),
+                  ListTile(
+                    title: Text(membership.tenantName),
+                    subtitle: Text(membership.roles.join(', ')),
+                    // The tick, not colour, marks the distributor in use.
+                    trailing: user.memberships.length > 1 && membership.tenantId == selected
+                        ? const Icon(Icons.check)
+                        : null,
+                    onTap: user.memberships.length > 1
+                        ? () => ref.read(tenantIdProvider.notifier).choose(membership.tenantId)
+                        : null,
+                  ),
               ],
             ),
     );

@@ -26,5 +26,137 @@
   "tooManyAttempts": "Too many attempts. Try again later.",
   "offline": "Cannot reach the server. Check your connection.",
   "unexpectedError": "Something went wrong.",
-  "retry": "Try again"
+  "retry": "Try again",
+  "home": "Home",
+  "records": "Records",
+  "prices": "Prices",
+  "rules": "Rules",
+  "businessRules": "Business rules",
+  "add": "Add",
+  "save": "Save",
+  "cancel": "Cancel",
+  "search": "Search",
+  "none": "None",
+  "inactive": "Inactive",
+  "notANumber": "Enter a number",
+  "name": "Name",
+  "active": "Active",
+  "company": "Company",
+  "companies": "Companies",
+  "brand": "Brand",
+  "brands": "Brands",
+  "productGroup": "Product group",
+  "productGroups": "Product groups",
+  "product": "Product",
+  "products": "Products",
+  "nameBn": "Name in Bangla",
+  "code": "Code",
+  "packName": "Pack name (carton, bag)",
+  "packSize": "Pieces in a pack",
+  "weightGrams": "Weight per piece (grams)",
+  "area": "Area",
+  "areas": "Areas",
+  "parentArea": "Inside area",
+  "route": "Route",
+  "routes": "Routes",
+  "visitDays": "Visit days",
+  "shops": "Shops",
+  "ownerName": "Owner name",
+  "address": "Address",
+  "staff": "Staff",
+  "designation": "Designation",
+  "vehicles": "Vehicles",
+  "godowns": "Godowns",
+  "saturday": "Sat",
+  "sunday": "Sun",
+  "monday": "Mon",
+  "tuesday": "Tue",
+  "wednesday": "Wed",
+  "thursday": "Thu",
+  "friday": "Fri",
+  "newRate": "New rate",
+  "rate": "Company rate",
+  "perPiece": "Per piece",
+  "perPack": "Per pack",
+  "cashOff": "Cash off per piece",
+  "buyQuantity": "Buy this many",
+  "freeQuantity": "Get this many free",
+  "fixedShopPrice": "Fixed shop price (optional)",
+  "standardValue": "Standard",
+  "useStandard": "Use standard",
+  "rulePricingMethod": "Pricing method",
+  "rulePricingCompanyDiscountPercent": "Company discount %",
+  "rulePricingMarkupPercent": "Markup %",
+  "rulePricingCommissionPercent": "Commission %",
+  "rulePricingVatPercent": "VAT %",
+  "rulePricingCollectedTaxPercent": "Tax collected %",
+  "rulePricingShopPriceDecimals": "Decimals in shop price",
+  "rulePricingDeliveryPrice": "Price used at delivery",
+  "ruleCreditAllowed": "Credit allowed",
+  "ruleCreditLimitTaka": "Credit limit (৳, 0 = none)",
+  "ruleCashShortage": "Cash shortage",
+  "ruleDeliveryNextDay": "Next-day delivery",
+  "ruleDeliverySameDay": "Same-day delivery",
+  "ruleDeliverySpotSale": "Spot sale",
+  "ruleStockBatchTracking": "Batch and expiry tracking",
+  "rulePayrollCommission": "Sales commission",
+  "rulePayrollTargetBonus": "Target bonus",
+  "rulePayrollFestivalBonusPercent": "Festival bonus (% of basic)",
+  "rulePayrollFestivalBonusesPerYear": "Festival bonuses a year",
+  "rulePayrollProvidentFund": "Provident fund",
+  "rulePayrollProvidentFundStaffPercent": "Provident fund: staff %",
+  "rulePayrollProvidentFundCompanyPercent": "Provident fund: company %",
+  "rulePayrollProvidentFundVestingYears": "Provident fund: years to qualify",
+  "ruleInvoiceVat": "VAT invoice",
+  "ruleInvoicePaper": "Paper size",
+  "ruleInvoiceLanguage": "Invoice language",
+  "ruleCalendarFiscalYearStartMonth": "Fiscal year starts (month)",
+  "ruleCalendarWeekend": "Weekly holiday",
+  "ruleLocaleTimeZone": "Time zone",
+  "valueTradePrice": "Trade price",
+  "valueMarkup": "Markup",
+  "valueCommissionOff": "Commission off",
+  "valueOrder": "Order price",
+  "valueDelivery": "Delivery-day price",
+  "valueSalaryDeduction": "Deduct from salary",
+  "valueRecordOnly": "Record only",
+  "valueA4": "A4",
+  "valueA5": "A5",
+  "valueHalfA4": "Half A4",
+  "valueBoth": "Bangla and English",
+  "valueBn": "Bangla",
+  "valueEn": "English",
+  "piecesPerPack": "{count} pieces per {pack}",
+  "buyGetFree": "Buy {buy}, get {free} free",
+  "costAndMargin": "Cost ৳{cost} · margin ৳{margin}",
+  "@piecesPerPack": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "pack": {
+        "type": "String"
+      }
+    }
+  },
+  "@buyGetFree": {
+    "placeholders": {
+      "buy": {
+        "type": "int"
+      },
+      "free": {
+        "type": "int"
+      }
+    }
+  },
+  "@costAndMargin": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      },
+      "margin": {
+        "type": "String"
+      }
+    }
+  }
 }
