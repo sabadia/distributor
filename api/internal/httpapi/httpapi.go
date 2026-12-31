@@ -69,6 +69,7 @@ func New(log *slog.Logger, svc *auth.Service, opts ...Option) (http.Handler, hum
 	registerTenant(g)
 	registerSettings(g, set.settings, set.catalog)
 	registerPricing(g, set.pricing)
+	registerSchemes(g, set.pricing)
 	registerCatalog(g, set.catalog)
 	registerPlaces(g, set.catalog)
 	return router, api

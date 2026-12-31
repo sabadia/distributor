@@ -28,6 +28,10 @@ type Store interface {
 	// Rates returns a tenant's rates in the order they were entered.
 	Rates(ctx context.Context, tenantID uuid.UUID) ([]Dated, error)
 	Append(ctx context.Context, tenantID, userID uuid.UUID, rate Dated) error
+	Schemes(ctx context.Context, tenantID uuid.UUID) ([]Scheme, error)
+	AddScheme(ctx context.Context, tenantID, userID uuid.UUID, scheme Scheme) (uuid.UUID, error)
+	// EndScheme shortens a running offer.
+	EndScheme(ctx context.Context, tenantID, id uuid.UUID, last time.Time) error
 }
 
 // Products lists what can be priced.
@@ -163,4 +167,67 @@ func (s *Service) Set(ctx context.Context, tenantID, userID uuid.UUID, rate Date
 		return err
 	}
 	return s.store.Append(ctx, tenantID, userID, rate)
+}
+
+// Schemes lists the tenant's offers.
+func (s *Service) Schemes(ctx context.Context, tenantID uuid.UUID) ([]Scheme, error) {
+	return s.store.Schemes(ctx, tenantID)
+}
+
+// AddScheme records an offer starting today or later.
+func (s *Service) AddScheme(ctx context.Context, tenantID, userID uuid.UUID, scheme Scheme) (uuid.UUID, error) {
+	if _, err := s.product(ctx, tenantID, scheme.ProductID); err != nil {
+		return uuid.Nil, err
+	}
+	book, err := s.settings.Book(ctx, tenantID)
+	if err != nil {
+		return uuid.Nil, err
+	}
+	if scheme.From.IsZero() {
+		scheme.From = book.Today
+	}
+	if scheme.From.Before(book.Today) {
+		return uuid.Nil, settings.ErrPastDate
+	}
+	if err := scheme.Check(); err != nil {
+		return uuid.Nil, err
+	}
+	return s.store.AddScheme(ctx, tenantID, userID, scheme)
+}
+
+// EndScheme makes yesterday or a later day the last day of an offer.
+func (s *Service) EndScheme(ctx context.Context, tenantID, id uuid.UUID, last time.Time) error {
+	book, err := s.settings.Book(ctx, tenantID)
+	if err != nil {
+		return err
+	}
+	if last.IsZero() {
+		last = book.Today
+	}
+	if last.Before(book.Today.AddDate(0, 0, -1)) {
+		return settings.ErrPastDate
+	}
+	return s.store.EndScheme(ctx, tenantID, id, last)
+}
+
+// Quote prices a quantity of a product today.
+func (s *Service) Quote(ctx context.Context, tenantID, productID uuid.UUID, quantity int) (Quote, error) {
+	lines, err := s.On(ctx, tenantID, time.Time{})
+	if err != nil {
+		return Quote{}, err
+	}
+	i := slices.IndexFunc(lines, func(l Line) bool { return l.Product.ID == productID })
+	if i < 0 {
+		return Quote{}, ErrNoPrice
+	}
+	schemes, err := s.store.Schemes(ctx, tenantID)
+	if err != nil {
+		return Quote{}, err
+	}
+	book, err := s.settings.Book(ctx, tenantID)
+	if err != nil {
+		return Quote{}, err
+	}
+	mine := slices.DeleteFunc(schemes, func(v Scheme) bool { return v.ProductID != productID })
+	return MakeQuote(lines[i].Price.Sale, quantity, mine, book.Today)
 }
