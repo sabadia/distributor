@@ -174,5 +174,12 @@
   "kindPayment": "পেমেন্ট",
   "kindReturn": "ফেরত",
   "kindReversal": "বাতিল এন্ট্রি",
-  "packsAndPieces": "{packs} {pack} + {pieces}"
+  "packsAndPieces": "{packs} {pack} + {pieces}",
+  "planOrder": "অর্ডার পরিকল্পনা",
+  "moneyToSend": "যত টাকা পাঠাবেন",
+  "orderTotal": "অর্ডার ৳{amount}",
+  "leftOver": "বাকি ৳{amount}",
+  "overBy": "৳{amount} বেশি",
+  "kilograms": "{kg} কেজি",
+  "packCostAndStock": "প্রতি {pack} ৳{cost} · স্টকে {count}"
 }

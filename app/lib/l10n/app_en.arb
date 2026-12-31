@@ -217,5 +217,53 @@
         "type": "int"
       }
     }
+  },
+  "planOrder": "Plan an order",
+  "moneyToSend": "Money to send",
+  "orderTotal": "Order ৳{amount}",
+  "@orderTotal": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "leftOver": "৳{amount} left",
+  "@leftOver": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "overBy": "Over by ৳{amount}",
+  "@overBy": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "kilograms": "{kg} kg",
+  "@kilograms": {
+    "placeholders": {
+      "kg": {
+        "type": "String"
+      }
+    }
+  },
+  "packCostAndStock": "৳{cost} a {pack} · {count} in stock",
+  "@packCostAndStock": {
+    "placeholders": {
+      "cost": {
+        "type": "String"
+      },
+      "pack": {
+        "type": "String"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
   }
 }
