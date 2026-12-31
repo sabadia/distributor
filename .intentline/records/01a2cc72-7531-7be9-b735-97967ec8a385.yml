@@ -1,0 +1,29 @@
+schema_version: 1
+id: 01a2cc72-7531-7be9-b735-97967ec8a385
+status: draft
+created_at: '2026-12-31T14:13:02Z'
+updated_at: '2026-12-31T14:13:02Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Flutter app shell with black and white theme, saved theme, accent and language settings
+constraints: []
+rejected: []
+assumptions: []
+falsifier: a saved setting is lost on restart, or an accent makes text unreadable
+evidence: []
+links:
+- path: app/lib/theme/theme.dart
+  start_line: null
+  end_line: null
+- path: app/lib/settings/settings.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
