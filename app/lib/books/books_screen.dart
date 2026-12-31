@@ -8,6 +8,7 @@ import '../tenant/tenant.dart';
 import '../widgets.dart';
 import 'books_data.dart';
 import 'documents.dart';
+import 'order_builder.dart';
 
 /// Money is shown to the paisa; the server keeps more places.
 String _taka(String amount) {
@@ -46,6 +47,8 @@ class BooksScreen extends ConsumerWidget {
       if (ledger) (l10n.documents, const _Documents()),
     ];
     final actions = [
+      if (ref.watch(canProvider('costs.read')) && ref.watch(canProvider('stock.read')))
+        (l10n.planOrder, const OrderBuilder() as Widget),
       if (ref.watch(canProvider('purchases.write'))) (l10n.newPurchase, purchaseForm(l10n)),
       if (ref.watch(canProvider('payments.write'))) (l10n.newPayment, paymentForm(l10n)),
       if (ref.watch(canProvider('purchases.write'))) (l10n.newReturn, returnForm(l10n)),

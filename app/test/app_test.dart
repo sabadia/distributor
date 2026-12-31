@@ -318,4 +318,33 @@ void main() {
     expect(path, '/documents/d1/reverse');
     expect(body, {'reason': 'entered twice'});
   });
+
+  testWidgets('an order is planned against the money to send', (tester) async {
+    final server = stocked()
+      ..records['/products'] = [
+        {
+          'id': 'p1',
+          'company_id': 'c1',
+          'name': 'Soap',
+          'pack_name': 'carton',
+          'pack_size': 12,
+          'weight_grams': '75',
+          'active': true,
+        },
+      ];
+    await openBooks(tester, server);
+    await tester.tap(find.text('New entry'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Plan an order'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('৳1080.00 a carton · 2 in stock'), findsOneWidget);
+    await type(tester, 'Money to send', '5000');
+    await type(tester, 'carton', '10');
+    await tester.pumpAndSettle();
+    expect(find.text('Order ৳10800.00 · Over by ৳5800.00 · 9.0 kg'), findsOneWidget);
+    await type(tester, 'carton', '4');
+    await tester.pumpAndSettle();
+    expect(find.text('Order ৳4320.00 · ৳680.00 left · 3.6 kg'), findsOneWidget);
+  });
 }
