@@ -14,7 +14,9 @@ type Config struct {
 	TokenSecret string
 	// CORSOrigins are the web origins allowed to call the API.
 	CORSOrigins []string
-	LogLevel    slog.Level
+	// TrustProxy takes client addresses from X-Forwarded-For.
+	TrustProxy bool
+	LogLevel   slog.Level
 }
 
 // Load builds a Config from getenv, applying defaults for unset values.
@@ -35,5 +37,6 @@ func Load(getenv func(string) string) (Config, error) {
 			cfg.CORSOrigins = append(cfg.CORSOrigins, origin)
 		}
 	}
+	cfg.TrustProxy = getenv("APP_TRUST_PROXY") == "true"
 	return cfg, nil
 }

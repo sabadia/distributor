@@ -1,0 +1,31 @@
+schema_version: 1
+id: 01a2cc83-d635-75d9-bec6-fc81d8665b42
+status: draft
+created_at: '2026-12-31T14:32:01Z'
+updated_at: '2026-12-31T14:32:01Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Limit sign-in attempts per client without revealing which numbers are registered or letting a stranger lock an account easily
+constraints: []
+rejected:
+- option: Valkey-backed limiter while there is one server
+  reason: ''
+assumptions: []
+falsifier: a locked and an unknown number answer differently, or a forged X-Forwarded-For escapes the client limit
+evidence: []
+links:
+- path: api/api/internal/auth/limiter.go
+  start_line: null
+  end_line: null
+- path: api/api/internal/auth/auth.go
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

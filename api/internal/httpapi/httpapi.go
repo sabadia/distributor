@@ -18,11 +18,24 @@ import (
 // Version is the API contract version.
 const Version = "0.1.0"
 
+type settings struct{ trustProxy bool }
+
+// Option changes how the handler behaves.
+type Option func(*settings)
+
+// TrustProxy takes the caller's address from X-Forwarded-For. Use it only when
+// every request arrives through a reverse proxy that appends that header.
+func TrustProxy(trust bool) Option { return func(s *settings) { s.trustProxy = trust } }
+
 // New returns the HTTP handler and the API it serves.
 // svc may be nil when only the contract is needed.
-func New(log *slog.Logger, svc *auth.Service) (http.Handler, huma.API) {
+func New(log *slog.Logger, svc *auth.Service, opts ...Option) (http.Handler, huma.API) {
+	var set settings
+	for _, opt := range opts {
+		opt(&set)
+	}
 	router := chi.NewMux()
-	router.Use(middleware.RequestID, accessLog(log), middleware.Recoverer)
+	router.Use(middleware.RequestID, accessLog(log), middleware.Recoverer, clientAddress(set.trustProxy))
 	config := huma.DefaultConfig("Distributor API", Version)
 	config.Components.SecuritySchemes = map[string]*huma.SecurityScheme{
 		bearer: {Type: "http", Scheme: "bearer", BearerFormat: "JWT"},

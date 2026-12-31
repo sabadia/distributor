@@ -61,11 +61,19 @@ type Store interface {
 
 // Options are the service's limits. Zero values mean the defaults.
 type Options struct {
-	Secret      []byte
-	AccessTTL   time.Duration
-	RefreshTTL  time.Duration
+	Secret     []byte
+	AccessTTL  time.Duration
+	RefreshTTL time.Duration
+	// MaxFailures locks the account, against guessing spread over many clients.
 	MaxFailures int
 	LockFor     time.Duration
+	// PhoneAttempts and ClientAttempts limit sign-ins from one client address
+	// within AttemptWindow: for one phone number, and in total.
+	PhoneAttempts  int
+	ClientAttempts int
+	AttemptWindow  time.Duration
+	// ParallelHashes bounds the memory that password checks use at once (64 MB each).
+	ParallelHashes int
 	// ReuseGrace tolerates a client that lost the answer to a refresh and retries.
 	ReuseGrace time.Duration
 	// CountryCode replaces the leading zero of a local phone number.
@@ -78,8 +86,14 @@ func DefaultOptions(secret []byte) Options {
 		Secret:      secret,
 		AccessTTL:   15 * time.Minute,
 		RefreshTTL:  30 * 24 * time.Hour,
-		MaxFailures: 5,
+		MaxFailures: 20,
 		LockFor:     15 * time.Minute,
+
+		PhoneAttempts:  5,
+		ClientAttempts: 60,
+		AttemptWindow:  10 * time.Minute,
+		ParallelHashes: 4,
+
 		ReuseGrace:  30 * time.Second,
 		CountryCode: "+880",
 	}
@@ -97,6 +111,9 @@ type Service struct {
 	store Store
 	opts  Options
 	decoy string
+
+	phones, clients *limiter
+	hashing         chan struct{}
 }
 
 // NewService returns a Service. The secret must have at least 32 bytes.
@@ -109,7 +126,12 @@ func NewService(store Store, opts Options) (*Service, error) {
 	if err != nil {
 		return nil, err
 	}
-	return &Service{store: store, opts: opts, decoy: decoy}, nil
+	return &Service{
+		store: store, opts: opts, decoy: decoy,
+		phones:  newLimiter(opts.PhoneAttempts, opts.AttemptWindow),
+		clients: newLimiter(opts.ClientAttempts, opts.AttemptWindow),
+		hashing: make(chan struct{}, opts.ParallelHashes),
+	}, nil
 }
 
 // NormalizePhone turns a phone number as typed into international form.
@@ -121,22 +143,31 @@ func NormalizePhone(phone, countryCode string) string {
 	return phone
 }
 
-// Login checks a password and starts a session on device.
-func (s *Service) Login(ctx context.Context, phone, password, device string) (Tokens, error) {
-	cred, err := s.store.FindCredentials(ctx, NormalizePhone(phone, s.opts.CountryCode))
+// Login checks a password and starts a session on device. client is the caller's address.
+//
+// A locked account and a wrong password answer the same way, so an answer never
+// reveals whether a number is registered. ErrLocked is the client's own limit,
+// which applies to any number.
+func (s *Service) Login(ctx context.Context, phone, password, device, client string) (Tokens, error) {
+	phone = NormalizePhone(phone, s.opts.CountryCode)
+	key := client + " " + phone
+	if !s.clients.take(client) || !s.phones.take(key) {
+		return Tokens{}, ErrLocked
+	}
+	cred, err := s.store.FindCredentials(ctx, phone)
 	if errors.Is(err, ErrInvalidCredentials) {
-		_, _ = VerifyPassword(s.decoy, password)
+		_, _ = s.verify(ctx, s.decoy, password)
 		return Tokens{}, ErrInvalidCredentials
 	}
 	if err != nil {
 		return Tokens{}, err
 	}
-	if cred.Locked {
-		return Tokens{}, ErrLocked
-	}
-	ok, err := VerifyPassword(cred.PasswordHash, password)
+	ok, err := s.verify(ctx, cred.PasswordHash, password)
 	if err != nil {
 		return Tokens{}, err
+	}
+	if cred.Locked {
+		return Tokens{}, ErrInvalidCredentials
 	}
 	ok = ok && !cred.Disabled
 	if err := s.store.RecordLogin(ctx, cred.UserID, ok, s.opts.MaxFailures, s.opts.LockFor); err != nil {
@@ -145,11 +176,23 @@ func (s *Service) Login(ctx context.Context, phone, password, device string) (To
 	if !ok {
 		return Tokens{}, ErrInvalidCredentials
 	}
+	s.phones.forget(key)
 	refresh := rand.Text() + rand.Text()
 	if err := s.store.CreateSession(ctx, cred.UserID, hashToken(refresh), device, s.opts.RefreshTTL); err != nil {
 		return Tokens{}, err
 	}
 	return s.tokens(cred.UserID, refresh)
+}
+
+// verify checks a password, waiting while too many checks are already running.
+func (s *Service) verify(ctx context.Context, hash, password string) (bool, error) {
+	select {
+	case s.hashing <- struct{}{}:
+		defer func() { <-s.hashing }()
+	case <-ctx.Done():
+		return false, ctx.Err()
+	}
+	return VerifyPassword(hash, password)
 }
 
 // Refresh exchanges a refresh token for a new pair.
