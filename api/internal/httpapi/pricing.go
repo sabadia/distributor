@@ -25,7 +25,7 @@ type RateFields struct {
 }
 
 type setRateInput struct {
-	tenantInput
+	TenantInput
 	ID   string `path:"id" format:"uuid"`
 	Body newRate
 }
@@ -36,7 +36,7 @@ type newRate struct {
 }
 
 type rateHistoryInput struct {
-	tenantInput
+	TenantInput
 	ID string `path:"id" format:"uuid"`
 }
 
@@ -52,7 +52,7 @@ type rateHistoryOutput struct {
 }
 
 type pricesInput struct {
-	tenantInput
+	TenantInput
 	Date string `query:"date" format:"date" doc:"Today when left out"`
 }
 

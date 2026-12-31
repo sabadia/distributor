@@ -94,6 +94,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required AreaFields$Request body,
   }) async {
     final _options = (options ?? Options()).copyWith(
@@ -105,6 +106,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -131,6 +133,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Body() required AreaFields$Request body,
   });
   Future<IdOutputBody$Response> _updateAreaWithOptions({
@@ -144,6 +149,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required AreaFields$Request body,
   }) async {
@@ -156,6 +162,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -182,6 +189,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Path('id') required String id,
     @Body() required AreaFields$Request body,
   });
@@ -237,6 +247,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required LabelFields$Request body,
   }) async {
     final _options = (options ?? Options()).copyWith(
@@ -248,6 +259,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -274,6 +286,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Body() required LabelFields$Request body,
   });
   Future<IdOutputBody$Response> _updateBrandWithOptions({
@@ -287,6 +302,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required LabelFields$Request body,
   }) async {
@@ -299,6 +315,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -325,6 +342,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Path('id') required String id,
     @Body() required LabelFields$Request body,
   });
@@ -380,6 +400,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required CompanyFields$Request body,
   }) async {
     final _options = (options ?? Options()).copyWith(
@@ -391,6 +412,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -417,6 +439,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Body() required CompanyFields$Request body,
   });
   Future<IdOutputBody$Response> _updateCompanyWithOptions({
@@ -430,6 +455,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required CompanyFields$Request body,
   }) async {
@@ -442,6 +468,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -468,6 +495,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Path('id') required String id,
     @Body() required CompanyFields$Request body,
   });
@@ -523,6 +553,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required AssetFields$Request body,
   }) async {
     final _options = (options ?? Options()).copyWith(
@@ -534,6 +565,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -560,6 +592,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Body() required AssetFields$Request body,
   });
   Future<IdOutputBody$Response> _updateGodownWithOptions({
@@ -573,6 +608,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required AssetFields$Request body,
   }) async {
@@ -585,6 +621,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -611,6 +648,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Path('id') required String id,
     @Body() required AssetFields$Request body,
   });
@@ -666,13 +706,14 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     String? date,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
       responseType: ResponseType.json,
       extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
+      headers: {...?options?.headers, 'Accept': "application/json", "X-Tenant-ID": xTenantId},
     );
     final response = await _transport.request<dynamic>(
       "/prices",
@@ -697,6 +738,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
 
     /// Today when left out
     @Query('date') String? date,
@@ -753,6 +797,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required LabelFields$Request body,
   }) async {
     final _options = (options ?? Options()).copyWith(
@@ -764,6 +809,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -790,6 +836,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Body() required LabelFields$Request body,
   });
   Future<IdOutputBody$Response> _updateProductGroupWithOptions({
@@ -803,6 +852,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required LabelFields$Request body,
   }) async {
@@ -815,6 +865,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -841,6 +892,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Path('id') required String id,
     @Body() required LabelFields$Request body,
   });
@@ -896,6 +950,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required ProductFields$Request body,
   }) async {
     final _options = (options ?? Options()).copyWith(
@@ -907,6 +962,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -933,6 +989,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Body() required ProductFields$Request body,
   });
   Future<IdOutputBody$Response> _updateProductWithOptions({
@@ -946,6 +1005,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required ProductFields$Request body,
   }) async {
@@ -958,6 +1018,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -984,6 +1045,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Path('id') required String id,
     @Body() required ProductFields$Request body,
   });
@@ -998,13 +1062,14 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
   }) async {
     final _options = (options ?? Options()).copyWith(
       method: "GET",
       responseType: ResponseType.json,
       extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
+      headers: {...?options?.headers, 'Accept': "application/json", "X-Tenant-ID": xTenantId},
     );
     final response = await _transport.request<dynamic>(
       "/products/" + id.toString() + "/rates",
@@ -1028,6 +1093,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Path('id') required String id,
   });
   Future<void> _setProductRateWithOptions({
@@ -1041,6 +1109,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required NewRate$Request body,
   }) async {
@@ -1053,6 +1122,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     await _transport.request<dynamic>(
@@ -1078,6 +1148,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Path('id') required String id,
     @Body() required NewRate$Request body,
   });
@@ -1133,6 +1206,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required RouteFields$Request body,
   }) async {
     final _options = (options ?? Options()).copyWith(
@@ -1144,6 +1218,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -1170,6 +1245,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Body() required RouteFields$Request body,
   });
   Future<IdOutputBody$Response> _updateRouteWithOptions({
@@ -1183,6 +1261,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required RouteFields$Request body,
   }) async {
@@ -1195,6 +1274,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -1221,6 +1301,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Path('id') required String id,
     @Body() required RouteFields$Request body,
   });
@@ -1276,6 +1359,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String key,
     required SetSettingInputBody$Request body,
   }) async {
@@ -1288,6 +1372,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     await _transport.request<dynamic>(
@@ -1313,6 +1398,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Path('key') required String key,
     @Body() required SetSettingInputBody$Request body,
   });
@@ -1327,6 +1415,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String key,
     String? companyId,
     String? productId,
@@ -1337,7 +1426,7 @@ abstract class TenantClient {
       method: "GET",
       responseType: ResponseType.json,
       extra: {...?options?.extra, ...extra},
-      headers: {...?options?.headers, 'Accept': "application/json"},
+      headers: {...?options?.headers, 'Accept': "application/json", "X-Tenant-ID": xTenantId},
     );
     final response = await _transport.request<dynamic>(
       "/settings/" + key.toString() + "/changes",
@@ -1367,6 +1456,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Path('key') required String key,
     @Query('company_id') String? companyId,
     @Query('product_id') String? productId,
@@ -1425,6 +1517,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required ShopFields$Request body,
   }) async {
     final _options = (options ?? Options()).copyWith(
@@ -1436,6 +1529,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -1462,6 +1556,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Body() required ShopFields$Request body,
   });
   Future<IdOutputBody$Response> _updateShopWithOptions({
@@ -1475,6 +1572,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required ShopFields$Request body,
   }) async {
@@ -1487,6 +1585,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -1513,6 +1612,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Path('id') required String id,
     @Body() required ShopFields$Request body,
   });
@@ -1568,6 +1670,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required StaffFields$Request body,
   }) async {
     final _options = (options ?? Options()).copyWith(
@@ -1579,6 +1682,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -1605,6 +1709,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Body() required StaffFields$Request body,
   });
   Future<IdOutputBody$Response> _updateStaffMemberWithOptions({
@@ -1618,6 +1725,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required StaffFields$Request body,
   }) async {
@@ -1630,6 +1738,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -1656,6 +1765,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Path('id') required String id,
     @Body() required StaffFields$Request body,
   });
@@ -1752,6 +1864,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required AssetFields$Request body,
   }) async {
     final _options = (options ?? Options()).copyWith(
@@ -1763,6 +1876,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -1789,6 +1903,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Body() required AssetFields$Request body,
   });
   Future<IdOutputBody$Response> _updateVehicleWithOptions({
@@ -1802,6 +1919,7 @@ abstract class TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required AssetFields$Request body,
   }) async {
@@ -1814,6 +1932,7 @@ abstract class TenantClient {
         for (final entry in (options?.headers ?? const <String, Object?>{}).entries)
           if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
         'Accept': "application/json",
+        "X-Tenant-ID": xTenantId,
       },
     );
     final response = await _transport.request<dynamic>(
@@ -1840,6 +1959,9 @@ abstract class TenantClient {
     },
     @CancelRequest() CancelToken? cancelToken,
     Options? options,
+
+    /// The distributor being worked in
+    @Header('X-Tenant-ID') required String xTenantId,
     @Path('id') required String id,
     @Body() required AssetFields$Request body,
   });
@@ -1879,11 +2001,18 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required AreaFields$Request body,
   }) {
     return options == null
-        ? super.createArea(extra: extra, cancelToken: cancelToken, options: options, body: body)
-        : _createAreaWithOptions(extra: extra, cancelToken: cancelToken, options: options, body: body);
+        ? super.createArea(extra: extra, cancelToken: cancelToken, options: options, xTenantId: xTenantId, body: body)
+        : _createAreaWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            body: body,
+          );
   }
 
   @override
@@ -1898,12 +2027,27 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required AreaFields$Request body,
   }) {
     return options == null
-        ? super.updateArea(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body)
-        : _updateAreaWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body);
+        ? super.updateArea(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          )
+        : _updateAreaWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          );
   }
 
   @override
@@ -1937,11 +2081,18 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required LabelFields$Request body,
   }) {
     return options == null
-        ? super.createBrand(extra: extra, cancelToken: cancelToken, options: options, body: body)
-        : _createBrandWithOptions(extra: extra, cancelToken: cancelToken, options: options, body: body);
+        ? super.createBrand(extra: extra, cancelToken: cancelToken, options: options, xTenantId: xTenantId, body: body)
+        : _createBrandWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            body: body,
+          );
   }
 
   @override
@@ -1956,12 +2107,27 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required LabelFields$Request body,
   }) {
     return options == null
-        ? super.updateBrand(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body)
-        : _updateBrandWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body);
+        ? super.updateBrand(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          )
+        : _updateBrandWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          );
   }
 
   @override
@@ -1995,11 +2161,24 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required CompanyFields$Request body,
   }) {
     return options == null
-        ? super.createCompany(extra: extra, cancelToken: cancelToken, options: options, body: body)
-        : _createCompanyWithOptions(extra: extra, cancelToken: cancelToken, options: options, body: body);
+        ? super.createCompany(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            body: body,
+          )
+        : _createCompanyWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            body: body,
+          );
   }
 
   @override
@@ -2014,12 +2193,27 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required CompanyFields$Request body,
   }) {
     return options == null
-        ? super.updateCompany(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body)
-        : _updateCompanyWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body);
+        ? super.updateCompany(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          )
+        : _updateCompanyWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          );
   }
 
   @override
@@ -2053,11 +2247,18 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required AssetFields$Request body,
   }) {
     return options == null
-        ? super.createGodown(extra: extra, cancelToken: cancelToken, options: options, body: body)
-        : _createGodownWithOptions(extra: extra, cancelToken: cancelToken, options: options, body: body);
+        ? super.createGodown(extra: extra, cancelToken: cancelToken, options: options, xTenantId: xTenantId, body: body)
+        : _createGodownWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            body: body,
+          );
   }
 
   @override
@@ -2072,12 +2273,27 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required AssetFields$Request body,
   }) {
     return options == null
-        ? super.updateGodown(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body)
-        : _updateGodownWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body);
+        ? super.updateGodown(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          )
+        : _updateGodownWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          );
   }
 
   @override
@@ -2111,11 +2327,18 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     String? date,
   }) {
     return options == null
-        ? super.listPrices(extra: extra, cancelToken: cancelToken, options: options, date: date)
-        : _listPricesWithOptions(extra: extra, cancelToken: cancelToken, options: options, date: date);
+        ? super.listPrices(extra: extra, cancelToken: cancelToken, options: options, xTenantId: xTenantId, date: date)
+        : _listPricesWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            date: date,
+          );
   }
 
   @override
@@ -2149,11 +2372,24 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required LabelFields$Request body,
   }) {
     return options == null
-        ? super.createProductGroup(extra: extra, cancelToken: cancelToken, options: options, body: body)
-        : _createProductGroupWithOptions(extra: extra, cancelToken: cancelToken, options: options, body: body);
+        ? super.createProductGroup(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            body: body,
+          )
+        : _createProductGroupWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            body: body,
+          );
   }
 
   @override
@@ -2168,12 +2404,27 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required LabelFields$Request body,
   }) {
     return options == null
-        ? super.updateProductGroup(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body)
-        : _updateProductGroupWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body);
+        ? super.updateProductGroup(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          )
+        : _updateProductGroupWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          );
   }
 
   @override
@@ -2207,11 +2458,24 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required ProductFields$Request body,
   }) {
     return options == null
-        ? super.createProduct(extra: extra, cancelToken: cancelToken, options: options, body: body)
-        : _createProductWithOptions(extra: extra, cancelToken: cancelToken, options: options, body: body);
+        ? super.createProduct(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            body: body,
+          )
+        : _createProductWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            body: body,
+          );
   }
 
   @override
@@ -2226,12 +2490,27 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required ProductFields$Request body,
   }) {
     return options == null
-        ? super.updateProduct(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body)
-        : _updateProductWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body);
+        ? super.updateProduct(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          )
+        : _updateProductWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          );
   }
 
   @override
@@ -2246,11 +2525,18 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
   }) {
     return options == null
-        ? super.listProductRates(extra: extra, cancelToken: cancelToken, options: options, id: id)
-        : _listProductRatesWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id);
+        ? super.listProductRates(extra: extra, cancelToken: cancelToken, options: options, xTenantId: xTenantId, id: id)
+        : _listProductRatesWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+          );
   }
 
   @override
@@ -2265,12 +2551,27 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required NewRate$Request body,
   }) {
     return options == null
-        ? super.setProductRate(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body)
-        : _setProductRateWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body);
+        ? super.setProductRate(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          )
+        : _setProductRateWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          );
   }
 
   @override
@@ -2304,11 +2605,18 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required RouteFields$Request body,
   }) {
     return options == null
-        ? super.createRoute(extra: extra, cancelToken: cancelToken, options: options, body: body)
-        : _createRouteWithOptions(extra: extra, cancelToken: cancelToken, options: options, body: body);
+        ? super.createRoute(extra: extra, cancelToken: cancelToken, options: options, xTenantId: xTenantId, body: body)
+        : _createRouteWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            body: body,
+          );
   }
 
   @override
@@ -2323,12 +2631,27 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required RouteFields$Request body,
   }) {
     return options == null
-        ? super.updateRoute(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body)
-        : _updateRouteWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body);
+        ? super.updateRoute(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          )
+        : _updateRouteWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          );
   }
 
   @override
@@ -2362,12 +2685,27 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String key,
     required SetSettingInputBody$Request body,
   }) {
     return options == null
-        ? super.setSetting(extra: extra, cancelToken: cancelToken, options: options, key: key, body: body)
-        : _setSettingWithOptions(extra: extra, cancelToken: cancelToken, options: options, key: key, body: body);
+        ? super.setSetting(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            key: key,
+            body: body,
+          )
+        : _setSettingWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            key: key,
+            body: body,
+          );
   }
 
   @override
@@ -2382,6 +2720,7 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String key,
     String? companyId,
     String? productId,
@@ -2393,6 +2732,7 @@ class _TenantClientWithOptions extends _TenantClient {
             extra: extra,
             cancelToken: cancelToken,
             options: options,
+            xTenantId: xTenantId,
             key: key,
             companyId: companyId,
             productId: productId,
@@ -2403,6 +2743,7 @@ class _TenantClientWithOptions extends _TenantClient {
             extra: extra,
             cancelToken: cancelToken,
             options: options,
+            xTenantId: xTenantId,
             key: key,
             companyId: companyId,
             productId: productId,
@@ -2442,11 +2783,18 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required ShopFields$Request body,
   }) {
     return options == null
-        ? super.createShop(extra: extra, cancelToken: cancelToken, options: options, body: body)
-        : _createShopWithOptions(extra: extra, cancelToken: cancelToken, options: options, body: body);
+        ? super.createShop(extra: extra, cancelToken: cancelToken, options: options, xTenantId: xTenantId, body: body)
+        : _createShopWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            body: body,
+          );
   }
 
   @override
@@ -2461,12 +2809,27 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required ShopFields$Request body,
   }) {
     return options == null
-        ? super.updateShop(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body)
-        : _updateShopWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body);
+        ? super.updateShop(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          )
+        : _updateShopWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          );
   }
 
   @override
@@ -2500,11 +2863,24 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required StaffFields$Request body,
   }) {
     return options == null
-        ? super.createStaffMember(extra: extra, cancelToken: cancelToken, options: options, body: body)
-        : _createStaffMemberWithOptions(extra: extra, cancelToken: cancelToken, options: options, body: body);
+        ? super.createStaffMember(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            body: body,
+          )
+        : _createStaffMemberWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            body: body,
+          );
   }
 
   @override
@@ -2519,12 +2895,27 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required StaffFields$Request body,
   }) {
     return options == null
-        ? super.updateStaffMember(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body)
-        : _updateStaffMemberWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body);
+        ? super.updateStaffMember(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          )
+        : _updateStaffMemberWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          );
   }
 
   @override
@@ -2577,11 +2968,24 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required AssetFields$Request body,
   }) {
     return options == null
-        ? super.createVehicle(extra: extra, cancelToken: cancelToken, options: options, body: body)
-        : _createVehicleWithOptions(extra: extra, cancelToken: cancelToken, options: options, body: body);
+        ? super.createVehicle(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            body: body,
+          )
+        : _createVehicleWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            body: body,
+          );
   }
 
   @override
@@ -2596,11 +3000,26 @@ class _TenantClientWithOptions extends _TenantClient {
     },
     CancelToken? cancelToken,
     Options? options,
+    required String xTenantId,
     required String id,
     required AssetFields$Request body,
   }) {
     return options == null
-        ? super.updateVehicle(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body)
-        : _updateVehicleWithOptions(extra: extra, cancelToken: cancelToken, options: options, id: id, body: body);
+        ? super.updateVehicle(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          )
+        : _updateVehicleWithOptions(
+            extra: extra,
+            cancelToken: cancelToken,
+            options: options,
+            xTenantId: xTenantId,
+            id: id,
+            body: body,
+          );
   }
 }

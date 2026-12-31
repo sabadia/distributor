@@ -31,7 +31,7 @@ type settingsOutput struct {
 }
 
 type setSettingInput struct {
-	tenantInput
+	TenantInput
 	Key  string `path:"key"`
 	Body struct {
 		Value         string `json:"value" maxLength:"100" doc:"Empty returns to the platform default"`
@@ -44,7 +44,7 @@ type setSettingInput struct {
 }
 
 type historyInput struct {
-	tenantInput
+	TenantInput
 	Key       string `path:"key"`
 	CompanyID string `query:"company_id" format:"uuid"`
 	ProductID string `query:"product_id" format:"uuid"`
@@ -132,7 +132,7 @@ func registerSettings(g guard, svc *settings.Service, masters *catalog.Service) 
 	}
 
 	huma.Register(g.api, g.operation("list-settings", http.MethodGet, "/settings", "Business rules in force today", access.SettingsRead),
-		func(ctx context.Context, _ *tenantInput) (*settingsOutput, error) {
+		func(ctx context.Context, _ *TenantInput) (*settingsOutput, error) {
 			all, err := svc.All(ctx, actorFrom(ctx).TenantID)
 			if err != nil {
 				return nil, fail(ctx, err)
