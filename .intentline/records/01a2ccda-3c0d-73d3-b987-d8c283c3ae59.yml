@@ -1,0 +1,31 @@
+schema_version: 1
+id: 01a2ccda-3c0d-73d3-b987-d8c283c3ae59
+status: draft
+created_at: '2026-12-31T16:06:24Z'
+updated_at: '2026-12-31T16:06:24Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Manage records, rates and rules from one app on phone, tablet and desktop
+constraints: []
+rejected:
+- option: a hand-written screen per record type
+  reason: ''
+assumptions: []
+falsifier: a form sends a field the contract does not take, or a rep is shown costs or rules
+evidence: []
+links:
+- path: app/lib/masters/resources.dart
+  start_line: null
+  end_line: null
+- path: app/lib/shell/app_shell.dart
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null

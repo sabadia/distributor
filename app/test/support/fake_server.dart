@@ -25,6 +25,34 @@ class FakeServer implements HttpClientAdapter {
   static const password = 'correct horse';
 
   bool offline = false;
+
+  /// What the signed-in user may do in the selected distributor.
+  List<String> permissions = const [
+    'masters.read',
+    'masters.write',
+    'shops.write',
+    'prices.read',
+    'prices.write',
+    'costs.read',
+    'settings.read',
+    'settings.write',
+  ];
+
+  /// Records by collection path, as the server would list them.
+  final records = <String, List<Map<String, Object?>>>{};
+  final settings = <Map<String, Object?>>[
+    _setting('delivery.same_day', 'bool', 'true'),
+    _setting('pricing.method', 'choice', 'trade_price', options: ['trade_price', 'markup', 'commission_off']),
+  ];
+
+  static Map<String, Object?> _setting(String key, String kind, String value, {List<String> options = const []}) => {
+    'key': key,
+    'kind': kind,
+    'value': value,
+    'default': value,
+    'options': options,
+    'changed': false,
+  };
   int refreshes = 0;
   int _issued = 0;
   String _refresh = 'refresh-0';
@@ -70,8 +98,47 @@ class FakeServer implements HttpClientAdapter {
             },
           ],
         });
+      case '/tenant':
+        return _reply(200, {
+          'id': options.headers['X-Tenant-ID'],
+          'name': 'Alpha',
+          'roles': ['owner'],
+          'permissions': permissions,
+        });
+      case '/settings':
+        return _reply(200, {'settings': settings});
+      case '/prices':
+        return _reply(200, {
+          'prices': [
+            {
+              'product_id': 'p1',
+              'name': 'Soap',
+              'pack_name': 'carton',
+              'pack_size': 12,
+              'shop_price': '105.00',
+              'buy_qty': 12,
+              'free_qty': 1,
+              'effective_from': '2027-01-01',
+              if (permissions.contains('costs.read'))
+                'costs': {'cost': '90.0000', 'cost_vat': '0.0000', 'margin': '15.0000'},
+            },
+          ],
+        });
       default:
-        return _reply(404);
+        if (options.path.startsWith('/settings/') && options.method == 'PUT') {
+          final setting = settings.firstWhere((s) => options.path == '/settings/${s['key']}');
+          final value = body['value']! as String;
+          setting['value'] = value.isEmpty ? setting['default'] : value;
+          setting['changed'] = value.isNotEmpty;
+          return _reply(204);
+        }
+        const collections = {'/companies', '/brands', '/product-groups', '/products', '/routes', '/areas', '/shops'};
+        if (!collections.contains(options.path)) return _reply(404);
+        final items = records.putIfAbsent(options.path, () => []);
+        if (options.method == 'GET') return _reply(200, {'items': items});
+        final id = 'id-${items.length + 1}';
+        items.add({'id': id, ...body});
+        return _reply(201, {'id': id});
     }
   }
 

@@ -68,7 +68,7 @@ void main() {
 
     await pumpApp(tester, saved: {for (final key in preferences.getKeys()) key: preferences.get(key)!});
     expect(themeOf(tester).brightness, Brightness.dark);
-    expect(find.text('এখানে এখনো কিছু নেই।'), findsOneWidget);
+    expect(find.text('হোম'), findsOneWidget);
   });
 
   testWidgets('a chosen accent is applied', (tester) async {
@@ -81,7 +81,7 @@ void main() {
 
   testWidgets('unknown saved values fall back to defaults', (tester) async {
     await pumpApp(tester, saved: {'themeMode': 'sepia', 'accent': 'gold'});
-    expect(find.text('Nothing here yet.'), findsOneWidget);
+    expect(find.text('Home'), findsOneWidget);
   });
 
   for (final (name, size) in [
@@ -133,4 +133,93 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Alpha'), findsOneWidget);
   });
+
+  Future<void> goTo(WidgetTester tester, String destination) async {
+    await tester.tap(find.text(destination).last);
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a company is added with exactly the fields the contract takes', (tester) async {
+    final server = FakeServer();
+    await pumpApp(tester, server: server);
+    await goTo(tester, 'Records');
+    await goTo(tester, 'Companies');
+    await tester.tap(find.text('Add'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(find.text('Required'), findsOneWidget);
+
+    await tester.enterText(find.byType(TextFormField), 'Acme');
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(server.records['/companies'], [
+      {'id': 'id-1', 'name': 'Acme', 'active': true},
+    ]);
+    expect(find.text('Acme'), findsOneWidget);
+  });
+
+  testWidgets('a rep sees shop prices, no costs, and no rules', (tester) async {
+    final server = FakeServer()..permissions = ['masters.read', 'shops.write', 'prices.read'];
+    await pumpApp(tester, server: server);
+    expect(find.text('Rules'), findsNothing);
+
+    await goTo(tester, 'Prices');
+    expect(find.text('৳105.00'), findsOneWidget);
+    expect(find.textContaining('Cost'), findsNothing);
+    expect(find.text('New rate'), findsNothing);
+
+    await goTo(tester, 'Records');
+    await goTo(tester, 'Companies');
+    expect(find.text('Add'), findsNothing);
+  });
+
+  testWidgets('a business rule can be changed and put back', (tester) async {
+    final server = FakeServer();
+    await pumpApp(tester, server: server);
+    await goTo(tester, 'Rules');
+
+    await tester.tap(find.byType(Switch));
+    await tester.pumpAndSettle();
+    expect(server.settings.first['value'], 'false');
+
+    await tester.tap(find.text('Pricing method'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(DropdownButtonFormField<String>));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Markup').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    expect(server.settings.last['value'], 'markup');
+
+    await tester.tap(find.text('Pricing method'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Use standard'));
+    await tester.pumpAndSettle();
+    expect(server.settings.last['value'], 'trade_price');
+  });
+
+  for (final (name, size) in [
+    ('phone', const Size(360, 640)),
+    ('tablet', const Size(820, 1180)),
+    ('desktop', const Size(1440, 900)),
+  ]) {
+    for (final language in ['en', 'bn']) {
+      testWidgets('$name in $language: every destination and form lays out', (tester) async {
+        await pumpApp(tester, saved: {'language': language}, size: size);
+        for (final icon in [Icons.sell_outlined, Icons.tune, Icons.list_alt]) {
+          await tester.tap(find.byIcon(icon));
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
+        // The products form has the most fields.
+        await tester.tap(find.byType(ListTile).at(3));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byType(FloatingActionButton));
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+      });
+    }
+  }
 }

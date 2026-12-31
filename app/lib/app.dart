@@ -4,12 +4,17 @@ import 'package:material_ui/material_ui.dart';
 
 import 'auth/auth_controller.dart';
 import 'l10n/app_localizations.dart';
+import 'masters/masters_screen.dart';
+import 'masters/resources.dart';
+import 'screens/business_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/login_screen.dart';
+import 'screens/prices_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'settings/settings.dart';
 import 'settings/system_accent.dart';
+import 'shell/app_shell.dart';
 import 'theme/theme.dart';
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -29,10 +34,24 @@ final routerProvider = Provider<GoRouter>((ref) {
     routes: [
       GoRoute(path: '/login', builder: (context, state) => const LoginScreen()),
       GoRoute(path: '/splash', builder: (context, state) => const SplashScreen()),
-      GoRoute(
-        path: '/',
-        builder: (context, state) => const HomeScreen(),
-        routes: [GoRoute(path: 'settings', builder: (context, state) => const SettingsScreen())],
+      GoRoute(path: '/settings', builder: (context, state) => const SettingsScreen()),
+      ShellRoute(
+        builder: (context, state, child) => AppShell(location: state.matchedLocation, child: child),
+        routes: [
+          GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
+          GoRoute(
+            path: '/masters',
+            builder: (context, state) => const MastersScreen(),
+            routes: [
+              GoRoute(
+                path: ':resource',
+                builder: (context, state) => RecordsScreen(resourceById(state.pathParameters['resource']!)),
+              ),
+            ],
+          ),
+          GoRoute(path: '/prices', builder: (context, state) => const PricesScreen()),
+          GoRoute(path: '/business', builder: (context, state) => const BusinessScreen()),
+        ],
       ),
     ],
   );
