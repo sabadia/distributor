@@ -1,0 +1,31 @@
+schema_version: 1
+id: 01a2cca2-5b0a-7b8c-9dd8-025dc1ed84ba
+status: draft
+created_at: '2026-12-31T15:05:21Z'
+updated_at: '2026-12-31T15:05:21Z'
+affirmed_at: null
+affirmed_by: null
+author:
+  kind: human
+  name: null
+  tool: null
+goal: Master records for where and with what a distributor works, isolated per distributor; sales reps may add shops only
+constraints: []
+rejected:
+- option: fixed depot, territory, area tables
+  reason: ''
+assumptions: []
+falsifier: a rep changes a non-shop master, or a tenant attaches a record to another's
+evidence: []
+links:
+- path: api/internal/catalog/places.go
+  start_line: null
+  end_line: null
+- path: api/internal/postgres/migrations/00007_places.sql
+  start_line: null
+  end_line: null
+adr: null
+risks: []
+source:
+  kind: flags
+  ref: null
